@@ -1,0 +1,3161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trình lập lịch môn học — Phiên bản nâng cấp</title>
+  <style>
+    :root {
+      --primary: #1754b5;
+      --primary-hover: #0f3f8f;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #d7dfec;
+      --ok-bg: #e6f7ed;
+      --ok-text: #146c38;
+      --ok-border: #86efac;
+      --err-bg: #fdecec;
+      --err-text: #b42318;
+      --err-border: #fca5a5;
+      --warn-bg: #fff6e5;
+      --warn-text: #9a5b00;
+      --warn-border: #fcd34d;
+      --info-bg: #e8f1ff;
+      --info-text: #174ea6;
+      --info-border: #93c5fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--primary);
+    }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .role-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #eef3fb;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .role-switch select {
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      outline: none;
+    }
+
+    button {
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary {
+      background: #eef3fb;
+      color: var(--primary);
+      border-color: #c9daf6;
+    }
+    button.secondary:hover:not(:disabled) { background: #dde8fa; }
+    button.ghost {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    button.ghost:hover:not(:disabled) { background: #f8fafc; }
+    button.success-btn { background: #15803d; }
+    button.success-btn:hover:not(:disabled) { background: #166534; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 24px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: #0f172a;
+    }
+    .card h3 {
+      margin: 16px 0 8px;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+      color: #0f172a;
+      background: #fcfdff;
+    }
+    textarea:disabled { background: #f1f5f9; color: #475569; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+    .status.success { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .status.error { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+    .status.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .status.info { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    label.field input, label.field select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    label.inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.checked {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 600;
+    }
+    .chip.skill-checked {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+    .chip.pinned {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #78350f;
+      font-weight: 600;
+    }
+
+    .mono-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f4f7fc;
+      color: #334155;
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-info { background: #dbeafe; color: #1d4ed8; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-err { background: #fee2e2; color: #b91c1c; }
+    .badge-gray { background: #e2e8f0; color: #475569; }
+
+    .sem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .semester-card {
+      border: 1px solid #bfd7fa;
+      border-left: 5px solid var(--primary);
+      background: #f2f7ff;
+      border-radius: 8px;
+      padding: 13px;
+    }
+    .semester-card h4 {
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--primary);
+      font-size: 14px;
+    }
+    .course-item {
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      background: #fff;
+      border: 1px solid #dbe6f6;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .course-item:last-child { margin-bottom: 0; }
+    .course-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fcfdff;
+      padding: 8px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 8px 0 12px;
+      font-size: 13px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+      border: 1px solid transparent;
+    }
+    .node-detail {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .delay-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .delay-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #dc2626;
+      min-width: 2px;
+    }
+
+    .table-scroll { overflow-x: auto; }
+
+    .print-only { display: none; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      header.topbar, .tabs, .no-print { display: none !important; }
+      .tab-panel { display: none !important; }
+      .print-only { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Trình lập lịch môn học</h1>
+      <p>Đồ thị DAG · Rút gọn bắc cầu Hasse (BigInt Bitset) · Tối ưu lộ trình · Set Cover · Phân tích trượt môn</p>
+    </div>
+    <div class="top-actions">
+      <div class="role-switch" title="Mô phỏng phân quyền giao diện (F6)">
+        <span>Vai trò:</span>
+        <select id="roleSelect">
+          <option value="staff">Cán bộ đào tạo</option>
+          <option value="student">Sinh viên</option>
+        </select>
+      </div>
+      <button class="ghost" id="printPdfBtn">In / Lưu thành PDF</button>
+      <button id="runAllBtn">Phân tích toàn bộ</button>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Tổng số học phần</div>
+      <div class="val" id="kpiTotal">—</div>
+      <div class="sub" id="kpiEdges">Cạnh R / Hasse / R+</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Tính hợp lệ (DAG)</div>
+      <div class="val" id="kpiDag">—</div>
+      <div class="sub" id="kpiDagSub">Kahn, DFS &amp; Bitset</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Đường dài nhất (k = ∞)</div>
+      <div class="val" id="kpiMaxLen">—</div>
+      <div class="sub">T2: DP theo thứ tự topo</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Số học kỳ đề xuất (F3)</div>
+      <div class="val" id="kpiMinSem">—</div>
+      <div class="sub" id="kpiMinSemSub">Theo ràng buộc hiện tại</div>
+    </div>
+  </div>
+
+  <div class="tabs no-print" role="tablist">
+    <button class="tab-btn active" data-tab="tab-data">1. Chương trình &amp; Đồ thị (F1, T1, T2)</button>
+    <button class="tab-btn" data-tab="tab-hasse">2. Sơ đồ Hasse (F2, T7)</button>
+    <button class="tab-btn" data-tab="tab-schedule">3. Bảng điểm &amp; Lộ trình (F3, T3–T5)</button>
+    <button class="tab-btn" data-tab="tab-skills">4. Tự chọn &amp; Kỹ năng (F4, T6)</button>
+    <button class="tab-btn" data-tab="tab-impact">5. Phân tích trượt môn (F5)</button>
+  </div>
+
+  <!-- TAB 1: DATA & GRAPH -->
+  <section id="tab-data" class="tab-panel active">
+    <div class="card">
+      <h2>Nhập chương trình đào tạo (CSV hoặc văn bản)</h2>
+      <p class="muted">
+        Hỗ trợ <strong>định dạng cũ 3 cột</strong>: <code>Mã | Tên | Tiên quyết</code><br />
+        Hoặc <strong>định dạng mở rộng 8 cột</strong>: <code>Mã | Tên | Tín chỉ | Tiên quyết | Ràng buộc Q (a ≤ b) | Kỳ mở (all/odd/even) | Nhóm tự chọn | Kỹ năng</code><br />
+        Nhiều phần tử trong một cột cách nhau bằng dấu phẩy <code>,</code> (hoặc <code>;</code> ở cột kỹ năng).
+      </p>
+
+      <div class="btn-row" id="staffPresetBar">
+        <button class="secondary" id="presetFullBtn">Mẫu CNTT đầy đủ (18 môn)</button>
+        <button class="ghost" id="presetOrigBtn">Mẫu gốc (6 môn)</button>
+        <button class="ghost" id="presetTreeBtn">Mẫu rừng hướng ra (Test Hu đảo chiều)</button>
+        <button class="ghost" id="presetInTreeBtn">Mẫu rừng hướng vào (Test Hu)</button>
+        <button class="ghost" id="presetCycleBtn">Mẫu có chu trình (Test lỗi)</button>
+      </div>
+
+      <div style="margin-top: 10px;">
+        <textarea id="courseInput" spellcheck="false"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="runTab1Btn">Kiểm tra &amp; lập lịch</button>
+        <label class="secondary" style="padding: 8px 13px; border-radius: 8px; border: 1px solid #c9daf6; font-size: 13px; font-weight: 600; color: var(--primary); cursor: pointer; background: #eef3fb;" id="csvImportLabel">
+          Nhập tệp CSV
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+        </label>
+        <button class="ghost" id="exportCsvBtn">Tải CSV mẫu / hiện tại</button>
+        <span class="muted small" id="roleHint"></span>
+      </div>
+
+      <div id="globalStatus"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Kiểm tra hợp lệ &amp; Thứ tự topo (T1)</h2>
+        <div id="validResult"></div>
+        <h3>Kahn (BFS bậc vào)</h3>
+        <div id="topoKahnBox" class="mono-box">—</div>
+        <h3>DFS (duyệt ngược thời gian kết thúc)</h3>
+        <div id="topoDfsBox" class="mono-box">—</div>
+      </div>
+
+      <div class="card">
+        <h2>Bao đóng, rút gọn bắc cầu &amp; Đường dài nhất (T1, T2, T7)</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Thuật toán</th>
+                <th>Số cạnh</th>
+                <th>Chu trình?</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody id="closureStatsBody"></tbody>
+          </table>
+        </div>
+        <h3>Chuỗi tiên quyết dài nhất (k = ∞)</h3>
+        <div id="criticalPathBox" class="mono-box">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: HASSE DIAGRAM -->
+  <section id="tab-hasse" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <h2 style="margin-bottom:4px;">Sơ đồ Hasse theo tầng (rút gọn bắc cầu duy nhất)</h2>
+          <p class="muted" style="margin:0;" id="hasseStatsText">Chỉ hiển thị cạnh tối giản của thứ tự bộ phận R*.</p>
+        </div>
+        <label class="inline-check">
+          <input type="checkbox" id="toggleCoreqEdges" checked />
+          Hiện cạnh Q (a ≤ b, nét đứt cam)
+        </label>
+      </div>
+
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#dcfce7;border-color:#16a34a;"></span>Đã học (Passed)</span>
+        <span><span class="legend-dot" style="background:#dbeafe;border-color:#2563eb;"></span>Đủ điều kiện tiên quyết (chưa xét kỳ mở)</span>
+        <span><span class="legend-dot" style="background:#f1f5f9;border-color:#94a3b8;"></span>Chưa đủ điều kiện</span>
+      </div>
+
+      <div class="svg-wrap" id="hasseSvgWrap"></div>
+      <div class="node-detail" id="hasseNodeDetail">Di chuột hoặc bấm vào một học phần trên sơ đồ để xem chi tiết.</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TRANSCRIPT & SCHEDULE -->
+  <section id="tab-schedule" class="tab-panel">
+    <div class="card">
+      <h2>Bảng điểm &amp; Ràng buộc lập lịch (F3)</h2>
+      <div class="form-grid">
+        <label class="field">
+          Tối đa số môn / kỳ (k)
+          <input type="number" id="maxCoursesInput" min="1" max="15" value="5" />
+        </label>
+        <label class="field">
+          Tối đa tín chỉ / kỳ (L) — 0 là bỏ giới hạn
+          <input type="number" id="maxCreditsInput" min="0" max="60" value="18" />
+        </label>
+        <label class="field">
+          Yêu cầu nhóm tự chọn (VD: G1:2, G2:1)
+          <input type="text" id="groupReqsInput" placeholder="Để trống nếu không có" />
+        </label>
+        <label class="field">
+          Tên sinh viên (in PDF)
+          <input type="text" id="studentNameInput" value="Nguyễn Văn A" />
+        </label>
+      </div>
+
+      <div class="btn-row" style="margin-top: 12px;">
+        <label class="inline-check">
+          <input type="checkbox" id="useParityInput" checked />
+          Áp dụng môn chỉ mở kỳ lẻ / chẵn
+        </label>
+        <label class="inline-check">
+          <input type="checkbox" id="useCoreqInput" checked />
+          Áp dụng ràng buộc thứ tự Q (a ≤ b)
+        </label>
+        <button class="secondary" id="applyScheduleBtn">Cập nhật lộ trình</button>
+      </div>
+
+      <h3>Đánh dấu học phần đã hoàn thành (bảng điểm)</h3>
+      <div class="btn-row" style="margin-top:0; margin-bottom:6px;">
+        <button class="ghost" id="clearPassedBtn">Bỏ chọn tất cả</button>
+        <button class="ghost" id="clearPinnedBtn">Xóa ghim tự chọn (từ F4)</button>
+        <span class="muted small" id="pinnedHint"></span>
+      </div>
+      <div class="chip-list" id="passedChips"></div>
+    </div>
+
+    <div class="card">
+      <h2>So sánh thuật toán lập lịch &amp; Cận Graham (T3, T4, T5)</h2>
+      <p class="muted" id="scheduleMetaText" style="margin-top:0;"></p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Thuật toán</th>
+              <th>Số học kỳ H</th>
+              <th>Tỷ số so với OPT / LB</th>
+              <th>Đánh giá lý thuyết</th>
+            </tr>
+          </thead>
+          <tbody id="algoCompareBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Lộ trình học đề xuất theo học kỳ</h2>
+      <div id="scheduleStatusBox"></div>
+      <div id="scheduleGrid" class="sem-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ELECTIVE RECOMMENDATION & SKILLS -->
+  <section id="tab-skills" class="tab-panel">
+    <div class="card">
+      <h2>Gợi ý học phần tự chọn theo định hướng nghề nghiệp (F4, T6)</h2>
+      <p class="muted" style="margin-top:0;">
+        Mô hình <strong>Weighted Set Cover (NP-khó)</strong>: chọn tập học phần phủ kỹ năng mục tiêu <strong>K'</strong> với tổng tín chỉ nhỏ nhất.
+      </p>
+
+      <div class="btn-row" style="margin-top:0;">
+        <button class="secondary" id="careerAiBtn">Định hướng AI / Data</button>
+        <button class="ghost" id="careerWebBtn">Định hướng Full-Stack Web</button>
+        <button class="ghost" id="careerSecBtn">Định hướng Security / Cloud</button>
+      </div>
+
+      <h3>Chọn tập kỹ năng mục tiêu K'</h3>
+      <div class="chip-list" id="skillChips"></div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <label class="inline-check">
+          <input type="checkbox" id="excludeCoveredSkills" checked />
+          Bỏ qua kỹ năng đã được phủ bởi môn đã học / bắt buộc
+        </label>
+        <label class="inline-check">
+          <input type="checkbox" id="includeAllUnpassedForCover" />
+          Cho phép xét cả môn ngoài nhóm tự chọn
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button id="runSetCoverBtn">Tìm tập môn tối ưu</button>
+        <button class="success-btn" id="pinSuggestedBtn" disabled>Đưa môn gợi ý vào lộ trình (F3)</button>
+      </div>
+
+      <div id="setCoverResult" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Đồ thị hai phía học phần tự chọn – kỹ năng</h2>
+      <div class="svg-wrap" id="bipartiteSvgWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: FAILURE IMPACT -->
+  <section id="tab-impact" class="tab-panel">
+    <div class="card">
+      <h2>Phân tích ảnh hưởng khi trượt học phần (F5)</h2>
+      <p class="muted" style="margin-top:0;">
+        Với mỗi môn học <em>c</em> đang xếp ở kỳ <em>s₀(c)</em> trong lộ trình hiện tại, hệ thống dời ràng buộc sớm nhất sang kỳ mở tiếp theo (≥ <em>s₀(c) + 1</em>, có xét chẵn/lẻ) và chạy lại bằng heuristic critical-path (hoặc thứ tự ưu tiên CG nếu lịch gốc dùng CG) để ước lượng độ trễ tốt nghiệp <strong>Δ(c)</strong>. Đây không phải nghiệm tối ưu được chứng minh cho từng kịch bản trượt; cột cận dưới đường găng chỉ cho biết độ trễ tối thiểu chắc chắn không thể tránh khỏi.
+      </p>
+      <div id="impactSummary"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Học phần</th>
+              <th>Kỳ gốc s₀</th>
+              <th>Kỳ học lại sớm nhất</th>
+              <th>Tổng kỳ nếu trượt (H_c)</th>
+              <th>Độ trễ (Δ)</th>
+              <th>Cận dưới trễ (chuỗi găng)</th>
+              <th>Mức độ nút thắt</th>
+            </tr>
+          </thead>
+          <tbody id="impactTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRINT REPORT VIEW (F6) -->
+  <section class="print-only" id="printReport"></section>
+
+</div>
+
+<script>
+// ============================================================
+// TIỆN ÍCH CƠ BẢN & BIGINT BITSET
+// ============================================================
+
+function escapeHTML(value) {
+  const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
+  return String(value).replace(/[&<>"']/g, ch => map[ch]);
+}
+
+function popCount32(v) {
+  v = v - ((v >>> 1) & 0x55555555);
+  v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
+  return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+}
+
+function popCountBig(mask) {
+  let count = 0;
+  let x = mask;
+  while (x > 0n) {
+    count += popCount32(Number(x & 0xffffffffn));
+    x >>= 32n;
+  }
+  return count;
+}
+
+function harmonic(d) {
+  let s = 0;
+  for (let i = 1; i <= d; i++) s += 1 / i;
+  return s;
+}
+
+function parseParity(raw) {
+  const s = (raw || "").trim().toLowerCase();
+  if (!s || s === "all" || s === "both" || s === "moi" || s === "mọi" || s === "tatca" || s === "tất cả") return "all";
+  if (s === "odd" || s === "le" || s === "lẻ") return "odd";
+  if (s === "even" || s === "chan" || s === "chẵn") return "even";
+  throw new Error(`Giá trị kỳ mở "${raw}" không hợp lệ (dùng all, odd hoặc even).`);
+}
+
+function parityLabel(p) {
+  if (p === "odd") return "Kỳ lẻ";
+  if (p === "even") return "Kỳ chẵn";
+  return "Mọi kỳ";
+}
+
+function matchesParity(sem, parity, useParity) {
+  if (!useParity || parity === "all") return true;
+  return parity === "odd" ? (sem % 2 === 1) : (sem % 2 === 0);
+}
+
+function nextOffering(minSem, parity, useParity) {
+  let h = minSem;
+  while (!matchesParity(h, parity, useParity)) h++;
+  return h;
+}
+
+// ============================================================
+// DỮ LIỆU MẪU
+// ============================================================
+
+const PRESET_FULL = {
+  text: [
+    "MAT101|Giải tích 1|3|||odd||Toán",
+    "MAT102|Đại số tuyến tính|3|||even||Toán",
+    "PRG101|Nhập môn lập trình|4|||all||Python",
+    "PRG102|Cấu trúc dữ liệu & GT|4|PRG101||all||DSA,Python",
+    "SYS101|Kiến trúc máy tính|3|PRG101||odd||System",
+    "DB101|Cơ sở dữ liệu|3|PRG102||all||SQL",
+    "NET101|Mạng máy tính|3|SYS101||even||Network",
+    "OS101|Hệ điều hành|4|SYS101,PRG102||odd||System",
+    "SE101|Công nghệ phần mềm|3|DB101||all||Architecture",
+    "WEB101|Phát triển Web|3|DB101|SE101|all||Web,SQL",
+    "AI101|Nhập môn Trí tuệ nhân tạo|3|MAT102,PRG102||odd||ML,Python",
+    "SEC101|An toàn thông tin|3|NET101,OS101||even||Security",
+    "EL101|Học máy nâng cao|3|AI101,MAT101||even|G1|ML,Python,Data",
+    "EL102|Xử lý ngôn ngữ tự nhiên|3|AI101||odd|G1|NLP,ML,Python",
+    "EL103|Thị giác máy tính|3|AI101,MAT102||even|G1|CV,ML",
+    "EL104|Kiến trúc Full-Stack|3|WEB101||odd|G2|Web,Cloud,SQL",
+    "EL105|Điện toán đám mây & DevOps|3|NET101,OS101||even|G2|Cloud,DevOps",
+    "EL106|Kiểm thử & Bảo mật Web|3|WEB101,SEC101||odd|G2|Security,Web"
+  ].join("\n"),
+  groups: "G1:1, G2:1",
+  maxK: 5,
+  maxL: 18,
+  parity: true,
+  coreq: true
+};
+
+const PRESET_ORIG = {
+  text: [
+    "MAT101|Toán cơ sở|",
+    "PRG101|Lập trình cơ bản|",
+    "MAT102|Toán ứng dụng|MAT101",
+    "PRG102|Lập trình nâng cao|PRG101",
+    "DB101|Cơ sở dữ liệu|PRG102",
+    "AI101|Trí tuệ nhân tạo|MAT102,DB101"
+  ].join("\n"),
+  groups: "",
+  maxK: 5,
+  maxL: 0,
+  parity: false,
+  coreq: false
+};
+
+const PRESET_TREE = {
+  text: [
+    "C1|Nhập môn Toán|3|||all||Toán",
+    "C2|Xác suất cơ bản|3|C1||all||Toán",
+    "C3|Giải tích|3|C1||all||Toán",
+    "C4|Đại số|3|C2||all||Toán",
+    "C5|Thống kê|3|C3||all||Data",
+    "C6|Lập trình cơ bản|3|||all||Python",
+    "C7|DSA|3|C6||all||DSA",
+    "C8|Học máy|3|C4||all||ML",
+    "C9|Khóa luận AI|4|C8||all||ML,Data",
+    "C10|Ứng dụng AI|3|C9||all||ML"
+  ].join("\n"),
+  groups: "",
+  maxK: 2,
+  maxL: 0,
+  parity: false,
+  coreq: false
+};
+
+const PRESET_IN_TREE = {
+  text: [
+    "C1|Cơ sở A|3|||all||Math",
+    "C2|Cơ sở B|3|||all||Math",
+    "C3|Tích hợp 1|3|C1,C2||all||Statistics",
+    "C4|Cơ sở C|3|||all||Programming",
+    "C5|Tích hợp 2|3|C3,C4||all||Data",
+    "C6|Chuyên sâu 1|3|C5||all||Data",
+    "C7|Môn độc lập|3|||all||Python",
+    "C8|Chuyên sâu 2|3|C6||all||ML",
+    "C9|Dự án|3|C8||all||ML",
+    "C10|Đồ án cuối|3|C9||all||Project"
+  ].join("\n"),
+  groups: "",
+  maxK: 2,
+  maxL: 0,
+  parity: false,
+  coreq: false
+};
+
+const PRESET_CYCLE = {
+  text: [
+    "IT101|Nhập môn CNTT|3|",
+    "IT201|Lập trình A|3|IT101,IT203",
+    "IT202|Lập trình B|3|IT201",
+    "IT203|Lập trình C|3|IT202",
+    "IT301|Đồ án|4|IT203"
+  ].join("\n"),
+  groups: "",
+  maxK: 5,
+  maxL: 0,
+  parity: false,
+  coreq: false
+};
+
+// ============================================================
+// TRẠNG THÁI ỨNG DỤNG
+// ============================================================
+
+const state = {
+  role: "staff",
+  courses: [],
+  graphData: null,
+  activeInfo: null,
+  scheduleBundle: null,
+  passedSet: new Set(),
+  pinnedElectives: new Set(),
+  targetSkills: new Set(["ML", "Python", "Data", "Cloud"]),
+  lastSetCover: null
+};
+
+// ============================================================
+// PHẦN 1: ĐỌC DỮ LIỆU & PARSE CSV
+// ============================================================
+
+function splitList(raw, allowSemicolon = true) {
+  const s = (raw || "").trim();
+  if (!s) return [];
+  const sep = allowSemicolon ? /[,;]/ : /,/;
+  const parts = s.split(sep).map(x => x.trim()).filter(Boolean);
+  return parts;
+}
+
+function parseCourses(input) {
+  const courses = [];
+  const ids = new Set();
+  const lines = input.replace(/^\uFEFF/, "").split(/\r?\n/);
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line || line.startsWith("#")) continue;
+
+    const parts = line.split("|");
+    if (parts.length < 2 || (parts.length > 3 && parts.length > 8)) {
+      throw new Error(`Dòng ${i + 1}: Sai số cột (${parts.length}). Dùng 3 cột cũ hoặc tối đa 8 cột mở rộng.`);
+    }
+
+    const id = parts[0].trim().toUpperCase();
+    const name = parts[1].trim();
+    if (!id || !name) {
+      throw new Error(`Dòng ${i + 1}: Thiếu mã môn hoặc tên môn.`);
+    }
+    if (ids.has(id)) {
+      throw new Error(`Dòng ${i + 1}: Mã môn ${id} bị trùng.`);
+    }
+    ids.add(id);
+
+    let credits = 3;
+    let prereqs = [];
+    let coreqs = [];
+    let parity = "all";
+    let group = "";
+    let skills = [];
+
+    if (parts.length <= 3) {
+      // Tương thích ngược định dạng cũ: Mã | Tên | Tiên quyết
+      prereqs = [...new Set(splitList(parts[2] || "", true).map(x => x.toUpperCase()))];
+    } else {
+      const credRaw = (parts[2] || "3").trim();
+      credits = Number(credRaw);
+      if (!Number.isFinite(credits) || credits < 0) {
+        throw new Error(`Dòng ${i + 1}: Số tín chỉ "${credRaw}" không hợp lệ.`);
+      }
+      prereqs = [...new Set(splitList(parts[3] || "", true).map(x => x.toUpperCase()))];
+      // Lọc bỏ song hành tự thân s(a) <= s(a) vì luôn đúng
+      coreqs = [...new Set(splitList(parts[4] || "", true).map(x => x.toUpperCase()))].filter(x => x !== id);
+      parity = parseParity(parts[5] || "all");
+      group = (parts[6] || "").trim().toUpperCase();
+      skills = [...new Set(splitList(parts[7] || "", true))];
+    }
+
+    courses.push({ id, name, credits, prereqs, coreqs, parity, group, skills });
+  }
+
+  if (courses.length === 0) {
+    throw new Error("Chưa có học phần nào được nhập.");
+  }
+
+  for (const c of courses) {
+    for (const p of c.prereqs) {
+      if (!ids.has(p)) {
+        throw new Error(`Môn ${c.id} yêu cầu tiên quyết ${p}, nhưng mã ${p} không tồn tại.`);
+      }
+    }
+    for (const q of c.coreqs) {
+      if (!ids.has(q)) {
+        throw new Error(`Môn ${c.id} khai báo song hành ${q}, nhưng mã ${q} không tồn tại.`);
+      }
+    }
+  }
+
+  return courses;
+}
+
+function parseCsvToLines(csvText) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+  const text = csvText.replace(/^\uFEFF/, "");
+
+  // CSV parser hỗ trợ dấu phẩy trong ô được đặt trong dấu ngoặc kép.
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(field.trim());
+      field = "";
+    } else if (ch === "\n") {
+      row.push(field.trim());
+      if (row.some(x => x !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else if (ch !== "\r") {
+      field += ch;
+    }
+  }
+  if (inQuotes) throw new Error("CSV có dấu ngoặc kép chưa được đóng.");
+  row.push(field.trim());
+  if (row.some(x => x !== "")) rows.push(row);
+  if (!rows.length) throw new Error("Tệp CSV rỗng.");
+
+  const first = rows[0].map(x => x.toLowerCase());
+  const isHeader = first[0].includes("code") || first[0].includes("mã") || first[0] === "id";
+  const dataRows = isHeader ? rows.slice(1) : rows;
+  if (!dataRows.length) throw new Error("CSV chỉ có dòng tiêu đề, không có dữ liệu.");
+
+  // Định dạng cũ 3 cột: Mã, Tên, Tiên quyết.
+  // Không đệm lên 8 cột, vì parseCourses sẽ hiểu nhầm cột tiên quyết thành tín chỉ.
+  const declaredWidth = isHeader ? rows[0].length : Math.max(...dataRows.map(r => r.length));
+  const legacyThreeColumns = declaredWidth <= 3 && dataRows.every(r => r.length <= 3);
+  const width = legacyThreeColumns ? 3 : 8;
+
+  return dataRows.map((cols, index) => {
+    if (cols.length > width) {
+      throw new Error(`Dòng dữ liệu ${index + 1}: có ${cols.length} cột, tối đa ${width} cột.`);
+    }
+    if (cols.some(value => /[\r\n|]/.test(value))) {
+      throw new Error(`Dòng dữ liệu ${index + 1}: không hỗ trợ ký tự xuống dòng hoặc dấu | bên trong một ô.`);
+    }
+    const padded = [...cols];
+    while (padded.length < width) padded.push("");
+    return padded.join("|");
+  }).join("\n");
+}
+
+function coursesToCsv(courses) {
+  const esc = v => {
+    const s = String(v ?? "");
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const header = ["code", "name", "credits", "prereqs", "coreqs", "parity", "elective_group", "skills"].join(",");
+  const body = courses.map(c => [
+    c.id,
+    c.name,
+    c.credits,
+    c.prereqs.join(";"),
+    c.coreqs.join(";"),
+    c.parity,
+    c.group,
+    c.skills.join(";")
+  ].map(esc).join(","));
+  return "\uFEFF" + [header, ...body].join("\n");
+}
+
+function parseGroupReqs(raw, courses) {
+  const availableGroups = new Map();
+  for (const c of courses) {
+    if (c.group) {
+      availableGroups.set(c.group, (availableGroups.get(c.group) || 0) + 1);
+    }
+  }
+  const reqs = new Map();
+  const s = (raw || "").trim();
+  if (!s) return { reqs, availableGroups };
+
+  const tokens = s.split(/[,;]/).map(x => x.trim()).filter(Boolean);
+  for (const tok of tokens) {
+    const m = tok.match(/^([A-Za-z0-9_-]+)\s*:\s*(\d+)$/);
+    if (!m) throw new Error(`Định dạng nhóm tự chọn "${tok}" sai (dùng dạng G1:2, G2:1).`);
+    const gid = m[1].toUpperCase();
+    const count = Number(m[2]);
+    if (reqs.has(gid)) {
+      throw new Error(`Nhóm tự chọn ${gid} được khai báo lặp lại.`);
+    }
+    if (!availableGroups.has(gid)) {
+      throw new Error(`Nhóm tự chọn ${gid} không tồn tại trong danh sách học phần.`);
+    }
+    if (count > availableGroups.get(gid)) {
+      throw new Error(`Nhóm ${gid} yêu cầu ${count} môn nhưng chỉ có ${availableGroups.get(gid)} môn.`);
+    }
+    reqs.set(gid, count);
+  }
+  return { reqs, availableGroups };
+}
+
+// ============================================================
+// PHẦN 2: LÕI ĐỒ THỊ, T1, T2, T7 (KAHN, DFS, WARSHALL, BITSET)
+// ============================================================
+
+function buildGraphData(courses) {
+  const n = courses.length;
+  const idxMap = new Map();
+  courses.forEach((c, i) => idxMap.set(c.id, i));
+
+  const adj = Array.from({ length: n }, () => []);
+  const preds = Array.from({ length: n }, () => []);
+  const coreqPreds = Array.from({ length: n }, () => []);
+  const prereqMask = Array(n).fill(0n);
+
+  let rawEdges = 0;
+  courses.forEach((c, v) => {
+    for (const pId of c.prereqs) {
+      const u = idxMap.get(pId);
+      adj[u].push(v);
+      preds[v].push(u);
+      prereqMask[v] |= (1n << BigInt(u));
+      rawEdges++;
+    }
+    for (const qId of c.coreqs) {
+      const a = idxMap.get(qId);
+      coreqPreds[v].push(a);
+    }
+  });
+
+  // 1. Kahn Topological Sort
+  const indeg = preds.map(p => p.length);
+  const queue = [];
+  for (let i = 0; i < n; i++) if (indeg[i] === 0) queue.push(i);
+  const kahnOrder = [];
+  let head = 0;
+  while (head < queue.length) {
+    const u = queue[head++];
+    kahnOrder.push(u);
+    for (const v of adj[u]) {
+      indeg[v]--;
+      if (indeg[v] === 0) queue.push(v);
+    }
+  }
+  const isDAG = kahnOrder.length === n;
+
+  // 2. DFS 3 màu (tìm chu trình & sinh thứ tự topo DFS)
+  const color = Array(n).fill(0);
+  const stack = [];
+  const finish = [];
+  let cycle = null;
+
+  function dfs(u) {
+    color[u] = 1;
+    stack.push(u);
+    for (const v of adj[u]) {
+      if (color[v] === 0) {
+        dfs(v);
+      } else if (color[v] === 1 && !cycle) {
+        const pos = stack.indexOf(v);
+        cycle = [...stack.slice(pos), v];
+      }
+    }
+    stack.pop();
+    color[u] = 2;
+    finish.push(u);
+  }
+  for (let i = 0; i < n; i++) if (color[i] === 0) dfs(i);
+  const dfsOrder = finish.reverse();
+
+  // 3. Warshall cơ bản O(n^3) (giới hạn n <= 200 để tránh treo)
+  let warshallClassic = null;
+  if (n <= 200) {
+    const t0 = performance.now();
+    const M = Array.from({ length: n }, () => new Uint8Array(n));
+    for (let u = 0; u < n; u++) for (const v of adj[u]) M[u][v] = 1;
+    for (let k = 0; k < n; k++) {
+      const Mk = M[k];
+      for (let i = 0; i < n; i++) {
+        if (M[i][k]) {
+          const Mi = M[i];
+          for (let j = 0; j < n; j++) {
+            if (Mk[j]) Mi[j] = 1;
+          }
+        }
+      }
+    }
+    let edges = 0;
+    let hasCycleW = false;
+    for (let i = 0; i < n; i++) {
+      if (M[i][i]) hasCycleW = true;
+      for (let j = 0; j < n; j++) if (M[i][j]) edges++;
+    }
+    warshallClassic = { edges, hasCycle: hasCycleW, ms: performance.now() - t0 };
+  }
+
+  // 4. Warshall Bitset (BigInt)
+  let warshallBit = null;
+  if (n <= 400) {
+    const t0 = performance.now();
+    const reachW = Array(n).fill(0n);
+    for (let u = 0; u < n; u++) {
+      for (const v of adj[u]) reachW[u] |= (1n << BigInt(v));
+    }
+    for (let k = 0; k < n; k++) {
+      const kBit = 1n << BigInt(k);
+      const rk = reachW[k];
+      for (let i = 0; i < n; i++) {
+        if ((reachW[i] & kBit) !== 0n) reachW[i] |= rk;
+      }
+    }
+    let edges = 0;
+    let hasCycleWB = false;
+    for (let i = 0; i < n; i++) {
+      if ((reachW[i] & (1n << BigInt(i))) !== 0n) hasCycleWB = true;
+      edges += popCountBig(reachW[i]);
+    }
+    warshallBit = { edges, hasCycle: hasCycleWB, ms: performance.now() - t0, reach: reachW };
+  }
+
+  // 5. Nếu là DAG: bao đóng & rút gọn bắc cầu theo thứ tự topo ngược (một lượt) + DP T2
+  let reach = null;
+  let hasseAdj = null;
+  let hassePreds = null;
+  let bitsetDagStats = null;
+  let dp = null;
+  let tail = null;
+  let maxLen = 0;
+  let criticalPath = [];
+  const coreqConflicts = [];
+
+  if (isDAG) {
+    const t0 = performance.now();
+    const pos = Array(n).fill(0);
+    kahnOrder.forEach((u, p) => { pos[u] = p; });
+
+    reach = Array(n).fill(0n);
+    hasseAdj = Array.from({ length: n }, () => []);
+    hassePreds = Array.from({ length: n }, () => []);
+
+    for (let idx = n - 1; idx >= 0; idx--) {
+      const u = kahnOrder[idx];
+      const outs = [...adj[u]].sort((a, b) => pos[a] - pos[b]);
+      let covered = 0n;
+      let r = 0n;
+      for (const v of outs) {
+        const vBit = 1n << BigInt(v);
+        if ((covered & vBit) === 0n) {
+          hasseAdj[u].push(v);
+          hassePreds[v].push(u);
+          covered |= reach[v];
+        }
+        r |= vBit | reach[v];
+      }
+      reach[u] = r;
+    }
+
+    let closureEdges = 0;
+    let hasseEdges = 0;
+    for (let i = 0; i < n; i++) {
+      closureEdges += popCountBig(reach[i]);
+      hasseEdges += hasseAdj[i].length;
+    }
+    bitsetDagStats = {
+      closureEdges,
+      hasseEdges,
+      redundantEdges: rawEdges - hasseEdges,
+      ms: performance.now() - t0
+    };
+
+    // Kiểm tra mâu thuẫn R+ và Q: (b, a) in R+ => s(b) < s(a), mâu thuẫn với (a, b) in Q => s(a) <= s(b)
+    for (let b = 0; b < n; b++) {
+      for (const a of coreqPreds[b]) {
+        if ((reach[b] & (1n << BigInt(a))) !== 0n) {
+          coreqConflicts.push(`${courses[a].id} ≤ ${courses[b].id} (Q) nhưng ${courses[b].id} ≺ ${courses[a].id} (R+)`);
+        }
+      }
+    }
+
+    // T2: Quy hoạch động đường dài nhất theo thứ tự topo
+    dp = Array(n).fill(1);
+    const prevBest = Array(n).fill(-1);
+    for (const u of kahnOrder) {
+      for (const v of adj[u]) {
+        if (dp[u] + 1 > dp[v]) {
+          dp[v] = dp[u] + 1;
+          prevBest[v] = u;
+        }
+      }
+    }
+
+    tail = Array(n).fill(1);
+    for (let idx = n - 1; idx >= 0; idx--) {
+      const u = kahnOrder[idx];
+      for (const v of adj[u]) {
+        if (tail[v] + 1 > tail[u]) tail[u] = tail[v] + 1;
+      }
+    }
+
+    let endNode = 0;
+    for (let i = 0; i < n; i++) {
+      if (dp[i] > maxLen) {
+        maxLen = dp[i];
+        endNode = i;
+      }
+    }
+    let cur = endNode;
+    while (cur !== -1) {
+      criticalPath.push(cur);
+      cur = prevBest[cur];
+    }
+    criticalPath.reverse();
+  }
+
+  return {
+    n,
+    idxMap,
+    adj,
+    preds,
+    coreqPreds,
+    prereqMask,
+    rawEdges,
+    isDAG,
+    kahnOrder,
+    dfsOrder,
+    cycle,
+    warshallClassic,
+    warshallBit,
+    bitsetDagStats,
+    reach,
+    hasseAdj,
+    hassePreds,
+    dp,
+    tail,
+    maxLen,
+    criticalPath,
+    coreqConflicts
+  };
+}
+
+// ============================================================
+// PHẦN 3: TẬP HỌC PHẦN CÒN PHẢI HỌC (C') & THUẬT TOÁN LẬP LỊCH
+// ============================================================
+
+function selectActiveCourses(courses, gd, passedIds, groupReqs, pinnedIds, useCoreq) {
+  const passedIdx = new Set();
+  for (const id of passedIds) {
+    if (gd.idxMap.has(id)) passedIdx.add(gd.idxMap.get(id));
+  }
+
+  const chosen = new Set();
+
+  // Đóng các quan hệ phụ thuộc của một tập môn đã chọn.
+  // Với Q: nếu a <= b và b được chọn, nếu a chưa qua thì a phải được xếp
+  // không muộn hơn b; khi chưa thể xếp ở kỳ trước, ta đưa a vào cùng C'.
+  function addDependencyClosure(target) {
+    const queue = [...target];
+    let head = 0;
+    while (head < queue.length) {
+      const v = queue[head++];
+      for (const u of gd.preds[v]) {
+        if (!passedIdx.has(u) && !target.has(u)) {
+          target.add(u);
+          queue.push(u);
+        }
+      }
+      if (useCoreq) {
+        for (const a of gd.coreqPreds[v]) {
+          if (!passedIdx.has(a) && !target.has(a)) {
+            target.add(a);
+            queue.push(a);
+          }
+        }
+      }
+    }
+  }
+
+  function countGroup(gid, set) {
+    let count = 0;
+    courses.forEach((c, i) => {
+      if (c.group === gid && (passedIdx.has(i) || set.has(i))) count++;
+    });
+    return count;
+  }
+
+  function groupUpperBoundsHold(set) {
+    for (const [gid, req] of groupReqs.entries()) {
+      if (countGroup(gid, set) > req) return false;
+    }
+    return true;
+  }
+
+  // 1. Môn bắt buộc chưa học.
+  courses.forEach((c, i) => {
+    if (!c.group && !passedIdx.has(i)) chosen.add(i);
+  });
+
+  // 2. Các môn tự chọn đã được ghim từ F4.
+  for (const id of pinnedIds) {
+    if (gd.idxMap.has(id)) {
+      const i = gd.idxMap.get(id);
+      if (!passedIdx.has(i)) chosen.add(i);
+    }
+  }
+
+  // Phải tính bao đóng của môn bắt buộc trước khi chọn thêm môn trong nhóm.
+  // Nếu môn bắt buộc cần một môn thuộc G1 thì môn đó đã chiếm một suất G1.
+  addDependencyClosure(chosen);
+  if (!groupUpperBoundsHold(chosen)) {
+    const conflicts = [...groupReqs.entries()]
+      .filter(([gid, req]) => countGroup(gid, chosen) > req)
+      .map(([gid, req]) => `${gid}: yêu cầu ${req}, nhưng môn bắt buộc/đã ghim cần ${countGroup(gid, chosen)} môn`);
+    throw new Error(`Không thỏa quota nhóm tự chọn: ${conflicts.join('; ')}. Hãy thay đổi môn ghim hoặc cấu hình nhóm.`);
+  }
+
+  function unpassedPrereqClosureSize(startIdx) {
+    const seen = new Set();
+    const stack = [...gd.preds[startIdx]];
+    while (stack.length) {
+      const u = stack.pop();
+      if (passedIdx.has(u) || chosen.has(u) || seen.has(u)) continue;
+      seen.add(u);
+      for (const p of gd.preds[u]) stack.push(p);
+    }
+    return seen.size;
+  }
+
+  // 3. Chọn đúng m_i môn cho từng nhóm. Thử cả bao đóng phụ thuộc của ứng viên,
+  // để không âm thầm vượt quota khi một môn kéo theo môn khác cùng nhóm.
+  for (const [gid, req] of groupReqs.entries()) {
+    const members = [];
+    courses.forEach((c, i) => { if (c.group === gid) members.push(i); });
+
+    while (countGroup(gid, chosen) < req) {
+      const candidates = members.filter(i => !passedIdx.has(i) && !chosen.has(i));
+      candidates.sort((a, b) => {
+        const ca = unpassedPrereqClosureSize(a);
+        const cb = unpassedPrereqClosureSize(b);
+        if (ca !== cb) return ca - cb;
+        if (courses[a].credits !== courses[b].credits) return courses[a].credits - courses[b].credits;
+        return gd.tail[b] - gd.tail[a];
+      });
+
+      let accepted = null;
+      for (const candidate of candidates) {
+        const trial = new Set(chosen);
+        trial.add(candidate);
+        addDependencyClosure(trial);
+        if (groupUpperBoundsHold(trial)) {
+          accepted = trial;
+          break;
+        }
+      }
+
+      if (!accepted) {
+        throw new Error(`Không thể chọn đúng ${req} môn cho nhóm ${gid} mà vẫn thỏa các quan hệ tiên quyết/song hành và quota của các nhóm khác.`);
+      }
+
+      chosen.clear();
+      for (const i of accepted) chosen.add(i);
+    }
+  }
+
+  // Xác minh cuối cùng: mọi nhóm khai báo phải có đúng m_i môn, kể cả môn
+  // bị kéo vào do quan hệ tiên quyết/song hành hoặc đã hoàn thành trước đó.
+  addDependencyClosure(chosen);
+  const groupSummary = [];
+  for (const [gid, req] of groupReqs.entries()) {
+    const members = [];
+    courses.forEach((c, i) => { if (c.group === gid) members.push(i); });
+    const taken = countGroup(gid, chosen);
+    if (taken !== req) {
+      throw new Error(`Nhóm ${gid} yêu cầu đúng ${req} môn nhưng hiện có ${taken} môn sau khi xét phụ thuộc.`);
+    }
+    groupSummary.push({
+      gid,
+      req,
+      taken,
+      pickedIds: members.filter(i => chosen.has(i)).map(i => courses[i].id)
+    });
+  }
+
+  // Dựng đồ thị con cảm sinh trên C'.
+  const origIndices = [...chosen].sort((a, b) => a - b);
+  const m = origIndices.length;
+  const origToSub = new Map();
+  origIndices.forEach((oi, si) => origToSub.set(oi, si));
+
+  const subAdj = Array.from({ length: m }, () => []);
+  const subPreds = Array.from({ length: m }, () => []);
+  const subCoreqPreds = Array.from({ length: m }, () => []);
+  const subPrereqMask = Array(m).fill(0n);
+
+  for (let si = 0; si < m; si++) {
+    const oi = origIndices[si];
+    for (const op of gd.preds[oi]) {
+      if (origToSub.has(op)) {
+        const sp = origToSub.get(op);
+        subPreds[si].push(sp);
+        subAdj[sp].push(si);
+        subPrereqMask[si] |= (1n << BigInt(sp));
+      }
+    }
+    if (useCoreq) {
+      for (const oa of gd.coreqPreds[oi]) {
+        if (origToSub.has(oa)) subCoreqPreds[si].push(origToSub.get(oa));
+      }
+    }
+  }
+
+  // Topo trên đồ thị con.
+  const indeg = subPreds.map(p => p.length);
+  const tq = [];
+  for (let i = 0; i < m; i++) if (indeg[i] === 0) tq.push(i);
+  const subTopo = [];
+  let h = 0;
+  while (h < tq.length) {
+    const u = tq[h++];
+    subTopo.push(u);
+    for (const v of subAdj[u]) {
+      indeg[v]--;
+      if (indeg[v] === 0) tq.push(v);
+    }
+  }
+  if (subTopo.length !== m) {
+    throw new Error('Tập môn cần học tạo ra chu trình tiên quyết; không thể lập lịch.');
+  }
+
+  // Rút gọn bắc cầu và bao đóng trên đồ thị con bằng bitset.
+  const pos = Array(m).fill(0);
+  subTopo.forEach((u, p) => { pos[u] = p; });
+  const subReach = Array(m).fill(0n);
+  const subHasseAdj = Array.from({ length: m }, () => []);
+  const subHassePreds = Array.from({ length: m }, () => []);
+  for (let idx = m - 1; idx >= 0; idx--) {
+    const u = subTopo[idx];
+    const outs = [...subAdj[u]].sort((a, b) => pos[a] - pos[b]);
+    let covered = 0n;
+    let r = 0n;
+    for (const v of outs) {
+      const vBit = 1n << BigInt(v);
+      if ((covered & vBit) === 0n) {
+        subHasseAdj[u].push(v);
+        subHassePreds[v].push(u);
+        covered |= subReach[v];
+      }
+      r |= vBit | subReach[v];
+    }
+    subReach[u] = r;
+  }
+
+  const descCount = subReach.map(r => popCountBig(r));
+
+  const subDp = Array(m).fill(1);
+  for (const u of subTopo) {
+    for (const v of subAdj[u]) {
+      if (subDp[u] + 1 > subDp[v]) subDp[v] = subDp[u] + 1;
+    }
+  }
+
+  const subTail = Array(m).fill(1);
+  for (let idx = m - 1; idx >= 0; idx--) {
+    const u = subTopo[idx];
+    for (const v of subAdj[u]) {
+      if (subTail[v] + 1 > subTail[u]) subTail[u] = subTail[v] + 1;
+    }
+  }
+
+  const subMaxLen = m ? Math.max(...subDp) : 0;
+  const subCourses = origIndices.map(oi => courses[oi]);
+  const totalCredits = subCourses.reduce((s, c) => s + c.credits, 0);
+  const hasCoreq = subCoreqPreds.some(list => list.length > 0);
+
+  return {
+    passedIdx,
+    chosen,
+    groupSummary,
+    m,
+    origIndices,
+    origToSub,
+    subCourses,
+    subAdj,
+    subPreds,
+    subCoreqPreds,
+    subPrereqMask,
+    subTopo,
+    subHasseAdj,
+    subHassePreds,
+    subReach,
+    descCount,
+    subDp,
+    subTail,
+    subMaxLen,
+    totalCredits,
+    hasCoreq
+  };
+}
+
+function getCoreqBundle(u, doneMask, subCoreqPreds) {
+  const bundle = new Set([u]);
+  const stack = [u];
+  while (stack.length) {
+    const cur = stack.pop();
+    for (const a of subCoreqPreds[cur]) {
+      if ((doneMask & (1n << BigInt(a))) === 0n && !bundle.has(a)) {
+        bundle.add(a);
+        stack.push(a);
+      }
+    }
+  }
+  return [...bundle];
+}
+
+function runListScheduler(sub, opts, compareFn) {
+  const { m, subCourses, subPrereqMask, subCoreqPreds } = sub;
+  if (m === 0) return { semesters: [], error: null };
+
+  const k = opts.k;
+  const creditLimit = opts.creditLimit; // 0 = không giới hạn
+  const useParity = opts.useParity;
+  const earliest = opts.earliest || null;
+
+  let doneMask = 0n;
+  const fullMask = (1n << BigInt(m)) - 1n;
+  const semesters = [];
+  let sem = 1;
+  let emptyStreak = 0;
+  const maxEarliest = earliest ? Math.max(...earliest) : 1;
+
+  for (const done of opts.prefix || []) { // các kỳ đã học, giữ nguyên
+    semesters.push([...done]); sem++;
+    for (const w of done) doneMask |= (1n << BigInt(w));
+  }
+  while (doneMask !== fullMask) {
+    if (sem > Math.max(40, maxEarliest + m * 3 + 6)) {
+      return {
+        semesters,
+        error: "Không thể hoàn tất xếp lịch (kiểm tra lại giới hạn tín chỉ L, số môn k và ràng buộc kỳ mở / song hành)."
+      };
+    }
+
+    const candidates = [];
+    for (let u = 0; u < m; u++) {
+      const bit = 1n << BigInt(u);
+      if ((doneMask & bit) !== 0n) continue;
+      if (earliest && sem < earliest[u]) continue;
+      if (!matchesParity(sem, subCourses[u].parity, useParity)) continue;
+      if ((subPrereqMask[u] & doneMask) !== subPrereqMask[u]) continue;
+
+      const bundle = getCoreqBundle(u, doneMask, subCoreqPreds);
+      const bundleOk = bundle.every(w => {
+        if (earliest && sem < earliest[w]) return false;
+        if (!matchesParity(sem, subCourses[w].parity, useParity)) return false;
+        if ((subPrereqMask[w] & doneMask) !== subPrereqMask[w]) return false;
+        return true;
+      });
+      if (bundleOk) candidates.push({ u, bundle });
+    }
+
+    candidates.sort((a, b) => compareFn(a.u, b.u));
+
+    const picked = new Set();
+    let semCredits = 0;
+    for (const item of candidates) {
+      const toAdd = item.bundle.filter(w => !picked.has(w));
+      if (!toAdd.length) continue;
+      const addCred = toAdd.reduce((s, w) => s + subCourses[w].credits, 0);
+      if (picked.size + toAdd.length > k) continue;
+      if (creditLimit > 0 && semCredits + addCred > creditLimit) continue;
+      for (const w of toAdd) {
+        picked.add(w);
+        semCredits += subCourses[w].credits;
+      }
+      if (picked.size === k) break;
+    }
+
+    if (picked.size === 0) {
+      // Nếu chỉ vì đang đợi kỳ học lại sớm nhất thì không tính là kẹt
+      const waitingEarliest = earliest && (() => {
+        for (let u = 0; u < m; u++) {
+          if ((doneMask & (1n << BigInt(u))) === 0n && sem < earliest[u]) return true;
+        }
+        return false;
+      })();
+
+      if (!waitingEarliest) {
+        emptyStreak++;
+        if (emptyStreak >= 2) {
+          const stuck = [];
+          for (let u = 0; u < m; u++) {
+            if ((doneMask & (1n << BigInt(u))) === 0n) stuck.push(subCourses[u].id);
+          }
+          return {
+            semesters,
+            error: `Bị kẹt ở học kỳ ${sem} với các môn còn lại (${stuck.slice(0, 6).join(", ")}). Có thể do tín chỉ một môn/cụm song hành lớn hơn L=${creditLimit}, hoặc số môn song hành lớn hơn k=${k}.`
+          };
+        }
+      }
+      semesters.push([]); // Học kỳ trống (nếu chờ kỳ mở chẵn/lẻ hoặc học lại)
+    } else {
+      emptyStreak = 0;
+      const semArr = [...picked];
+      for (const w of semArr) doneMask |= (1n << BigInt(w));
+      semesters.push(semArr);
+    }
+    sem++;
+  }
+
+  return { semesters, error: null };
+}
+
+function computeCoffmanGrahamLabels(m, hasseAdj) {
+  const labels = Array(m).fill(0);
+  const labeled = Array(m).fill(false);
+
+  for (let step = 1; step <= m; step++) {
+    let bestU = -1;
+    let bestVec = null;
+
+    for (let u = 0; u < m; u++) {
+      if (labeled[u]) continue;
+      let ready = true;
+      const vec = [];
+      for (const v of hasseAdj[u]) {
+        if (!labeled[v]) { ready = false; break; }
+        vec.push(labels[v]);
+      }
+      if (!ready) continue;
+      vec.sort((a, b) => b - a);
+
+      if (bestU === -1 || compareLex(vec, bestVec) < 0) {
+        bestU = u;
+        bestVec = vec;
+      }
+    }
+    labels[bestU] = step;
+    labeled[bestU] = true;
+  }
+  return labels;
+}
+
+function compareLex(a, b) {
+  const len = Math.min(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    if (a[i] !== b[i]) return a[i] - b[i];
+  }
+  return a.length - b.length;
+}
+
+function checkForestAndHu(sub, opts) {
+  const { m, subHasseAdj, subHassePreds, subTail, subDp, descCount } = sub;
+  const isInForest = m === 0 || subHasseAdj.every(list => list.length <= 1);
+  const isOutForest = m === 0 || subHassePreds.every(list => list.length <= 1);
+  const pureMode = opts.creditLimit === 0 && !opts.useParity && !sub.hasCoreq && !opts.earliest;
+
+  if (!isInForest && !isOutForest) {
+    return { applicable: false, type: "Không phải rừng", semesters: null, error: null };
+  }
+
+  if (isInForest) {
+    const res = runListScheduler(sub, opts, (a, b) => {
+      if (subTail[b] !== subTail[a]) return subTail[b] - subTail[a];
+      if (descCount[b] !== descCount[a]) return descCount[b] - descCount[a];
+      return a - b;
+    });
+    return {
+      applicable: true,
+      optimalGuaranteed: pureMode,
+      type: isOutForest ? "Rừng chuỗi (vào & ra)" : "Rừng hướng vào",
+      semesters: res.semesters,
+      error: res.error
+    };
+  }
+
+  // Rừng hướng ra: đảo chiều cạnh (đã đảo -> trở thành rừng hướng vào), chạy Hu rồi đảo ngược lịch
+  if (!pureMode) {
+    return {
+      applicable: false,
+      type: "Rừng hướng ra (đảo lịch chỉ áp dụng khi bỏ tín chỉ/chẵn-lẻ/song hành)",
+      semesters: null,
+      error: null
+    };
+  }
+
+  const revAdj = subHassePreds;
+  const revPreds = subHasseAdj;
+  const revPrereqMask = Array(m).fill(0n);
+  for (let u = 0; u < m; u++) {
+    for (const p of revPreds[u]) revPrereqMask[u] |= (1n << BigInt(p));
+  }
+  const revSub = {
+    m,
+    subCourses: sub.subCourses,
+    subPrereqMask: revPrereqMask,
+    subCoreqPreds: Array.from({ length: m }, () => [])
+  };
+  // Trong đồ thị đảo chiều, level (khoảng cách tới lá đảo) chính là subDp của đồ thị gốc
+  const res = runListScheduler(revSub, opts, (a, b) => {
+    if (subDp[b] !== subDp[a]) return subDp[b] - subDp[a];
+    return a - b;
+  });
+  return {
+    applicable: true,
+    optimalGuaranteed: true,
+    type: "Rừng hướng ra (đảo chiều lịch)",
+    semesters: res.semesters ? [...res.semesters].reverse() : null,
+    error: res.error
+  };
+}
+
+// Nhánh cận chính xác có cắt tỉa forced + LB + memo (dùng BigInt, không giới hạn 32-bit)
+function solveExactBnB(sub, k, initialBestH, initialSemesters, lbRoot, timeBudgetMs = 300) {
+  const { m, subPrereqMask, subTail, descCount } = sub;
+  if (m === 0) return { optimal: true, semesters: [], timedOut: false, visited: 0 };
+  if (initialBestH <= lbRoot) {
+    return { optimal: true, semesters: initialSemesters, timedOut: false, visited: 1 };
+  }
+
+  const fullMask = (1n << BigInt(m)) - 1n;
+  let bestH = initialBestH;
+  let bestSems = initialSemesters;
+  const deadline = performance.now() + timeBudgetMs;
+  let timedOut = false;
+  let visited = 0;
+  const memo = new Map();
+  const currentSems = [];
+
+  function dfs(doneMask, curSem) {
+    if (timedOut) return;
+    if ((visited & 1023) === 0 && performance.now() > deadline) {
+      timedOut = true;
+      return;
+    }
+    visited++;
+
+    if (doneMask === fullMask) {
+      if (curSem < bestH) {
+        bestH = curSem;
+        bestSems = currentSems.map(s => [...s]);
+      }
+      return;
+    }
+
+    const prev = memo.get(doneMask);
+    if (prev !== undefined && prev <= curSem) return;
+    memo.set(doneMask, curSem);
+
+    // Tính cận dưới động trên phần còn lại
+    let rem = 0;
+    let maxT = 0;
+    const ready = [];
+    const forced = [];
+    const optional = [];
+
+    for (let u = 0; u < m; u++) {
+      const bit = 1n << BigInt(u);
+      if ((doneMask & bit) !== 0n) continue;
+      rem++;
+      if (subTail[u] > maxT) maxT = subTail[u];
+      if ((subPrereqMask[u] & doneMask) === subPrereqMask[u]) {
+        ready.push(u);
+        // Nếu trì hoãn sang kỳ curSem+2 thì kết thúc tại curSem+1+subTail[u] >= bestH -> bắt buộc học ngay!
+        if (curSem + 1 + subTail[u] >= bestH) forced.push(u);
+        else optional.push(u);
+      }
+    }
+
+    const lb = Math.max(Math.ceil(rem / k), maxT);
+    if (curSem + lb >= bestH) return;
+    if (forced.length > k) return;
+
+    // Luật trội: nếu số môn sẵn sàng <= k, lấy hết
+    if (ready.length <= k) {
+      let mask = 0n;
+      for (const u of ready) mask |= (1n << BigInt(u));
+      currentSems.push(ready);
+      dfs(doneMask | mask, curSem + 1);
+      currentSems.pop();
+      return;
+    }
+
+    optional.sort((a, b) => {
+      if (subTail[b] !== subTail[a]) return subTail[b] - subTail[a];
+      return descCount[b] - descCount[a];
+    });
+
+    const need = k - forced.length;
+    if (need === 0) {
+      let mask = 0n;
+      for (const u of forced) mask |= (1n << BigInt(u));
+      currentSems.push([...forced]);
+      dfs(doneMask | mask, curSem + 1);
+      currentSems.pop();
+      return;
+    }
+
+    const chosen = [...forced];
+    let forcedMask = 0n;
+    for (const u of forced) forcedMask |= (1n << BigInt(u));
+
+    function genComb(start, pickMask) {
+      if (timedOut) return;
+      if (chosen.length === k) {
+        currentSems.push([...chosen]);
+        dfs(doneMask | pickMask, curSem + 1);
+        currentSems.pop();
+        return;
+      }
+      const left = k - chosen.length;
+      for (let i = start; i <= optional.length - left; i++) {
+        const u = optional[i];
+        chosen.push(u);
+        genComb(i + 1, pickMask | (1n << BigInt(u)));
+        chosen.pop();
+        if (bestH <= lbRoot || timedOut) return;
+      }
+    }
+    genComb(0, forcedMask);
+  }
+
+  dfs(0n, 0);
+  return {
+    optimal: !timedOut,
+    semesters: bestSems,
+    timedOut,
+    visited
+  };
+}
+
+// Nhánh cận cho bài toán đầy đủ (k, L, kỳ chẵn/lẻ, Q). Ở mỗi kỳ chỉ cần xét các tập môn
+// CỰC ĐẠI: học thêm một môn hợp lệ sớm hơn không bao giờ làm lịch về sau dài hơn.
+function solveExactConstrained(sub, opts, initialSemesters, lbRoot, timeBudgetMs = 1000) {
+  const { m, subCourses, subPrereqMask, subCoreqPreds, subTail } = sub;
+  const { k, creditLimit, useParity } = opts;
+  const full = (1n << BigInt(m)) - 1n;
+  const coreqMask = subCoreqPreds.map(l => l.reduce((x, a) => x | (1n << BigInt(a)), 0n));
+  let bestSems = initialSemesters;
+  let bestH = initialSemesters ? initialSemesters.length : 2 * m + 3;
+  const deadline = performance.now() + timeBudgetMs;
+  let timedOut = false, visited = 0;
+  const memo = new Map();
+  const cur = [];
+
+  function dfs(done, h, emptyBefore) {
+    if (timedOut || bestH <= lbRoot) return;
+    if (performance.now() > deadline) { timedOut = true; return; }
+    visited++;
+    if (done === full) {
+      if (h < bestH) { bestH = h; bestSems = cur.map(x => [...x]); }
+      return;
+    }
+    let rem = 0, cred = 0, maxT = 0;
+    const ready = [];
+    for (let u = 0; u < m; u++) {
+      const bit = 1n << BigInt(u);
+      if (done & bit) continue;
+      rem++;
+      cred += subCourses[u].credits;
+      maxT = Math.max(maxT, subTail[u]);
+      if ((subPrereqMask[u] & done) === subPrereqMask[u] && matchesParity(h + 1, subCourses[u].parity, useParity)) ready.push(u);
+    }
+    const lb = Math.max(Math.ceil(rem / k), maxT, creditLimit > 0 ? Math.ceil(cred / creditLimit) : 0);
+    if (h + lb >= bestH) return;
+    const key = done.toString(36) + (useParity ? ":" + (h % 2) : "");
+    const prev = memo.get(key);
+    if (prev !== undefined && prev <= h) return;
+    memo.set(key, h);
+
+    // Liệt kê các tập khả thi (đóng theo Q), rồi giữ lại các tập cực đại.
+    const sets = [];
+    const pick = [];
+    (function gen(start, mask, credits) {
+      if (timedOut) return;
+      if (mask && pick.every(u => (coreqMask[u] & (done | mask)) === coreqMask[u])) sets.push({ mask, list: [...pick] });
+      if (pick.length === k) return;
+      for (let i = start; i < ready.length; i++) {
+        const u = ready[i];
+        const c = credits + subCourses[u].credits;
+        if (creditLimit > 0 && c > creditLimit) continue;
+        pick.push(u);
+        gen(i + 1, mask | (1n << BigInt(u)), c);
+        pick.pop();
+      }
+      if (sets.length > 3000) timedOut = true;
+    })(0, 0n, 0);
+    if (timedOut) return;
+
+    if (!sets.length) {
+      // Không xếp được gì: chờ một kỳ (đổi chẵn/lẻ). Hai kỳ trống liên tiếp nghĩa là bế tắc.
+      if (!useParity || emptyBefore) return;
+      cur.push([]); dfs(done, h + 1, true); cur.pop();
+      return;
+    }
+    const weight = x => x.list.reduce((t, u) => t + subTail[u], 0);
+    sets.sort((a, b) => weight(b) - weight(a));
+    const kept = [];
+    for (const x of sets.slice().sort((a, b) => b.list.length - a.list.length)) {
+      if (!kept.some(y => (x.mask & y.mask) === x.mask)) kept.push(x);
+    }
+    kept.sort((a, b) => weight(b) - weight(a));
+    for (const x of kept) {
+      cur.push(x.list); dfs(done | x.mask, h + 1, false); cur.pop();
+    }
+  }
+
+  dfs(0n, 0, false);
+  return { optimal: !timedOut, semesters: bestSems, timedOut, visited };
+}
+
+function solveWithElectives(courses, gd, passed, groupReqs, pinned, opts) {
+  let combos = [[]];
+  for (const [gid, req] of groupReqs) {
+    const mem = courses.filter(c => c.group === gid);
+    const have = mem.filter(c => passed.has(c.id) || pinned.has(c.id)).length;
+    const free = mem.filter(c => !passed.has(c.id) && !pinned.has(c.id)).map(c => c.id);
+    const picks = [];
+    (function gen(i, cur) {
+      if (picks.length > 60) return;
+      if (cur.length === Math.max(0, req - have)) return picks.push(cur);
+      for (let j = i; j < free.length; j++) gen(j + 1, [...cur, free[j]]);
+    })(0, []);
+    combos = combos.flatMap(a => picks.map(b => [...a, ...b])).slice(0, 61);
+  }
+  if (!combos.length) combos = [[]];
+  let best = null, err = null, proven = combos.length <= 60;
+  const deadline = performance.now() + 5000;
+  for (const combo of combos.slice(0, 60)) {
+    if (best && performance.now() > deadline) { proven = false; break; }
+    try {
+      const sub = selectActiveCourses(courses, gd, passed, groupReqs, new Set([...pinned, ...combo]), opts.useCoreq);
+      const bundle = computeAllSchedules(sub, opts);
+      const h = bundle.best ? bundle.best.semesters.length : Infinity;
+      if (h > bundle.lb && !(bundle.bnb && bundle.bnb.optimal)) proven = false;
+      if (!best || h < best.h || (h === best.h && sub.totalCredits < best.sub.totalCredits)) best = { sub, bundle, h };
+    } catch (e) { err = e; }
+  }
+  if (!best) throw err;
+  if (!proven && best.bundle.best) best.bundle.best.name += " (chưa chứng minh tối ưu trên mọi tổ hợp tự chọn)";
+  return best;
+}
+
+function computeAllSchedules(sub, opts) {
+  const { m, subTail, descCount, subHasseAdj, subMaxLen, totalCredits } = sub;
+  const lbCount = Math.ceil(m / opts.k);
+  const lbCredit = opts.creditLimit > 0 ? Math.ceil(totalCredits / opts.creditLimit) : 0;
+  const lb = m === 0 ? 0 : Math.max(subMaxLen, lbCount, lbCredit);
+
+  const pureMode = opts.creditLimit === 0 && !opts.useParity && !sub.hasCoreq;
+
+  // 1. Critical Path List Scheduling
+  const cpRes = runListScheduler(sub, opts, (a, b) => {
+    if (subTail[b] !== subTail[a]) return subTail[b] - subTail[a];
+    if (descCount[b] !== descCount[a]) return descCount[b] - descCount[a];
+    if (sub.subCourses[b].credits !== sub.subCourses[a].credits) return sub.subCourses[b].credits - sub.subCourses[a].credits;
+    return a - b;
+  });
+
+  // 2. Coffman-Graham
+  const cgLabels = computeCoffmanGrahamLabels(m, subHasseAdj);
+  const cgRes = runListScheduler(sub, opts, (a, b) => {
+    if (cgLabels[b] !== cgLabels[a]) return cgLabels[b] - cgLabels[a];
+    return a - b;
+  });
+
+  // 3. Hu
+  const huRes = checkForestAndHu(sub, opts);
+
+  // 4. Chọn heuristic tốt nhất làm nghiệm khởi tạo
+  const candidates = [];
+  if (!cpRes.error) candidates.push({ key: "cp", name: "Critical Path List", semesters: cpRes.semesters });
+  if (!cgRes.error) candidates.push({ key: "cg", name: "Coffman–Graham", semesters: cgRes.semesters });
+  if (huRes.applicable && !huRes.error && huRes.semesters) {
+    candidates.push({ key: "hu", name: `Hu (${huRes.type})`, semesters: huRes.semesters });
+  }
+  candidates.sort((a, b) => a.semesters.length - b.semesters.length);
+
+  let bnb = null;
+  if (pureMode && candidates.length > 0 && m <= 24) {
+    bnb = solveExactBnB(sub, opts.k, candidates[0].semesters.length, candidates[0].semesters, lb, 300);
+  } else if (!pureMode && m > 0 && m <= 24) {
+    const res = solveExactConstrained(sub, opts, candidates[0] ? candidates[0].semesters : null, lb);
+    if (res.semesters) bnb = res;
+  }
+
+  let best = candidates[0] || null;
+  if (bnb && bnb.semesters && (!best || bnb.semesters.length <= best.semesters.length)) {
+    best = {
+      key: "bnb",
+      name: bnb.optimal ? "Nhánh cận (Tối ưu chính xác)" : "Nhánh cận (Dừng sớm theo thời gian)",
+      semesters: bnb.semesters
+    };
+  }
+
+  const refOpt = (bnb && bnb.optimal)
+    ? bnb.semesters.length
+    : (huRes.optimalGuaranteed && huRes.semesters ? huRes.semesters.length : (opts.k === 2 && pureMode && !cgRes.error ? cgRes.semesters.length : null));
+
+  return {
+    lb,
+    lbCount,
+    lbCredit,
+    pureMode,
+    cpRes,
+    cgRes,
+    huRes,
+    bnb,
+    best,
+    refOpt,
+    error: best ? null : (cpRes.error || cgRes.error || "Không tạo được lịch hợp lệ."),
+    grahamBound: 2 - 1 / opts.k
+  };
+}
+
+// ============================================================
+// PHẦN 4: SET COVER (F4, T6)
+// ============================================================
+
+function solveSetCover(courses, passedIds, groupReqs, targetSkills, excludeCovered, includeAll) {
+  const allTarget = [...targetSkills];
+  if (!allTarget.length) return { empty: true, targetSkills: [] };
+
+  // Tính kỹ năng đã có từ môn đã học hoặc bắt buộc
+  const alreadySkills = new Set();
+  if (excludeCovered) {
+    courses.forEach(c => {
+      if (passedIds.has(c.id) || !c.group) {
+        c.skills.forEach(s => alreadySkills.add(s));
+      }
+    });
+  }
+
+  const neededSkills = allTarget.filter(s => !alreadySkills.has(s));
+  const skillIdx = new Map();
+  neededSkills.forEach((s, i) => skillIdx.set(s, i));
+  const fullSkillMask = (1n << BigInt(neededSkills.length)) - 1n;
+
+  const candidates = [];
+  courses.forEach((c, ci) => {
+    if (passedIds.has(c.id)) return;
+    if (!includeAll && !c.group) return;
+    let mask = 0n;
+    for (const s of c.skills) {
+      if (skillIdx.has(s)) mask |= (1n << BigInt(skillIdx.get(s)));
+    }
+    if (mask !== 0n) {
+      candidates.push({
+        course: c,
+        idx: ci,
+        mask,
+        size: popCountBig(mask),
+        credits: c.credits
+      });
+    }
+  });
+
+  if (neededSkills.length === 0) {
+    return {
+      empty: false,
+      allAlreadyCovered: true,
+      targetSkills: allTarget,
+      neededSkills: [],
+      alreadySkills: [...alreadySkills].filter(s => targetSkills.has(s)),
+      candidates: [],
+      greedy: { selected: [], cost: 0, uncovered: [] },
+      exact: { selected: [], cost: 0, optimal: true },
+      d: 0,
+      hd: 0
+    };
+  }
+
+  // Greedy Chvátal (1979)
+  let uncov = fullSkillMask;
+  const used = new Set();
+  const greedySel = [];
+  let greedyCost = 0;
+
+  while (uncov !== 0n) {
+    let bestC = -1;
+    let bestScore = -1;
+    let bestGain = -1;
+    let bestCred = Infinity;
+
+    for (let i = 0; i < candidates.length; i++) {
+      if (used.has(i)) continue;
+      const gain = popCountBig(candidates[i].mask & uncov);
+      if (gain === 0) continue;
+      const cred = candidates[i].credits;
+      const score = cred === 0 ? Infinity : (gain / cred);
+      if (score > bestScore + 1e-12 || (Math.abs(score - bestScore) <= 1e-12 && (gain > bestGain || (gain === bestGain && cred < bestCred)))) {
+        bestScore = score;
+        bestGain = gain;
+        bestCred = cred;
+        bestC = i;
+      }
+    }
+    if (bestC === -1) break;
+    used.add(bestC);
+    greedySel.push(candidates[bestC]);
+    greedyCost += candidates[bestC].credits;
+    uncov &= ~candidates[bestC].mask;
+  }
+
+  const uncoveredSkills = [];
+  for (let i = 0; i < neededSkills.length; i++) {
+    if ((uncov & (1n << BigInt(i))) !== 0n) uncoveredSkills.push(neededSkills[i]);
+  }
+
+  // Exact B&B (chỉ khi phủ đủ được & số ứng viên <= 22)
+  let exact = null;
+  if (uncoveredSkills.length === 0 && candidates.length <= 22) {
+    const ordered = [...candidates].sort((a, b) => {
+      const ra = a.credits === 0 ? Infinity : a.size / a.credits;
+      const rb = b.credits === 0 ? Infinity : b.size / b.credits;
+      return rb - ra;
+    });
+    const suffixUnion = Array(ordered.length + 1).fill(0n);
+    for (let i = ordered.length - 1; i >= 0; i--) {
+      suffixUnion[i] = suffixUnion[i + 1] | ordered[i].mask;
+    }
+
+    let bestCost = greedyCost;
+    let bestPick = [...greedySel];
+    const deadline = performance.now() + 250;
+    let timedOut = false;
+    let nodes = 0;
+    const curPick = [];
+
+    function dfs(idx, curMask, cost) {
+      if (timedOut) return;
+      if ((nodes & 1023) === 0 && performance.now() > deadline) { timedOut = true; return; }
+      nodes++;
+
+      const remMask = fullSkillMask & ~curMask;
+      if (remMask === 0n) {
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestPick = [...curPick];
+        }
+        return;
+      }
+      if (cost >= bestCost) return;
+      if (idx >= ordered.length) return;
+      if ((suffixUnion[idx] & remMask) !== remMask) return;
+
+      // Cận dưới mật độ lạc quan
+      let maxRatio = 0;
+      let freeMask = 0n;
+      for (let j = idx; j < ordered.length; j++) {
+        const inter = ordered[j].mask & remMask;
+        if (inter === 0n) continue;
+        if (ordered[j].credits === 0) { freeMask |= inter; continue; }
+        const r = popCountBig(inter) / ordered[j].credits;
+        if (r > maxRatio) maxRatio = r;
+      }
+      const paidNeeded = popCountBig(remMask & ~freeMask);
+      if (paidNeeded > 0) {
+        if (maxRatio === 0) return;
+        const lb = paidNeeded / maxRatio;
+        if (cost + lb >= bestCost - 1e-9) return;
+      }
+
+      const item = ordered[idx];
+      if ((item.mask & remMask) !== 0n) {
+        curPick.push(item);
+        dfs(idx + 1, curMask | item.mask, cost + item.credits);
+        curPick.pop();
+      }
+      dfs(idx + 1, curMask, cost);
+    }
+
+    dfs(0, 0n, 0);
+    exact = { selected: bestPick, cost: bestCost, optimal: !timedOut };
+  }
+
+  const d = candidates.length ? Math.max(...candidates.map(c => c.size)) : 0;
+  return {
+    empty: false,
+    allAlreadyCovered: false,
+    targetSkills: allTarget,
+    neededSkills,
+    alreadySkills: [...alreadySkills].filter(s => targetSkills.has(s)),
+    candidates,
+    greedy: { selected: greedySel, cost: greedyCost, uncovered: uncoveredSkills },
+    exact,
+    d,
+    hd: d ? harmonic(d) : 0
+  };
+}
+
+// ============================================================
+// PHẦN 5: PHÂN TÍCH ẢNH HƯỞNG TRƯỢT MÔN (F5)
+// ============================================================
+
+function computeFailureImpact(sub, opts, scheduleBundle) {
+  if (!scheduleBundle || !scheduleBundle.best || !scheduleBundle.best.semesters) return [];
+  const baseKey = scheduleBundle.best.key;
+  // Phải lấy đúng lịch đang được hiển thị. Trước đây khi best là BnB hoặc Hu,
+  // mã lại dùng cpRes làm lịch gốc, khiến s0 và delta có thể bị tính sai.
+  const baseSems = scheduleBundle.best.semesters;
+  const baseH = baseSems.length;
+
+  const schedSem = Array(sub.m).fill(1);
+  baseSems.forEach((semArr, idx) => {
+    for (const u of semArr) schedSem[u] = idx + 1;
+  });
+
+  const cgLabels = baseKey === "cg" ? computeCoffmanGrahamLabels(sub.m, sub.subHasseAdj) : null;
+  // Khi mô phỏng trượt môn, lịch sau trượt được dựng lại bằng list heuristic.
+  // Với lịch gốc của Coffman-Graham, giữ thứ tự ưu tiên CG; các trường hợp còn lại
+  // dùng ưu tiên critical-path. Vì vậy F5 vẫn là ước lượng heuristic, không khẳng định OPT.
+  const cmp = baseKey === "cg"
+    ? (a, b) => cgLabels[b] - cgLabels[a] || a - b
+    : (a, b) => {
+      if (sub.subTail[b] !== sub.subTail[a]) return sub.subTail[b] - sub.subTail[a];
+      if (sub.descCount[b] !== sub.descCount[a]) return sub.descCount[b] - sub.descCount[a];
+      return a - b;
+    };
+
+  const results = [];
+  for (let u = 0; u < sub.m; u++) {
+    const s0 = schedSem[u];
+    const retrySem = nextOffering(s0 + 1, sub.subCourses[u].parity, opts.useParity);
+    const prefix = baseSems.slice(0, s0).map(x => x.filter(w => w !== u));
+    const cg = computeCoffmanGrahamLabels(sub.m, sub.subHasseAdj);
+    const runs = [cmp, (a, b) => cg[b] - cg[a] || a - b].map(f => runListScheduler(sub, { ...opts, prefix }, f));
+    const failRes = runs.filter(r => !r.error).sort((a, b) => a.semesters.length - b.semesters.length)[0] || runs[0];
+    const newH = failRes.error ? null : failRes.semesters.length;
+    const delta = newH === null ? null : Math.max(0, newH - baseH);
+    const lbDelay = Math.max(0, retrySem + sub.subTail[u] - 1 - baseH);
+
+    results.push({
+      course: sub.subCourses[u],
+      s0,
+      retrySem,
+      baseH,
+      newH,
+      delta,
+      lbDelay,
+      error: failRes.error
+    });
+  }
+
+  results.sort((a, b) => {
+    const da = a.delta ?? -1;
+    const db = b.delta ?? -1;
+    if (db !== da) return db - da;
+    if (b.lbDelay !== a.lbDelay) return b.lbDelay - a.lbDelay;
+    return a.s0 - b.s0;
+  });
+  return results;
+}
+
+// ============================================================
+// PHẦN 6: VẼ SVG SƠ ĐỒ HASSE & ĐỒ THỊ HAI PHÍA
+// ============================================================
+
+function renderHasseSVG(courses, gd, passedIds, showCoreq) {
+  const wrap = document.getElementById("hasseSvgWrap");
+  const stats = document.getElementById("hasseStatsText");
+  const detail = document.getElementById("hasseNodeDetail");
+
+  if (!gd.isDAG) {
+    wrap.innerHTML = `<div class="status error" style="margin:0;">Không thể vẽ sơ đồ Hasse vì chương trình chứa chu trình: <strong>${gd.cycle.map(i => escapeHTML(courses[i].id)).join(" → ")}</strong></div>`;
+    stats.textContent = "Cần loại bỏ chu trình trước khi sinh sơ đồ Hasse.";
+    return;
+  }
+
+  stats.textContent = `Cạnh gốc |R| = ${gd.rawEdges} → Cạnh Hasse tối giản = ${gd.bitsetDagStats.hasseEdges} (đã loại ${gd.bitsetDagStats.redundantEdges} cạnh bắc cầu dư thừa) · Bao đóng |R+| = ${gd.bitsetDagStats.closureEdges}.`;
+
+  // Xếp tầng theo dp[u] (1-indexed)
+  const layers = Array.from({ length: gd.maxLen }, () => []);
+  for (let u = 0; u < gd.n; u++) layers[gd.dp[u] - 1].push(u);
+
+  const nodeW = 136;
+  const nodeH = 56;
+  const gapX = 28;
+  const gapY = 76;
+  const padX = 28;
+  const padY = 26;
+
+  const maxCols = Math.max(...layers.map(l => l.length));
+  const svgW = Math.max(660, padX * 2 + maxCols * nodeW + Math.max(0, maxCols - 1) * gapX);
+  const svgH = padY * 2 + layers.length * nodeH + Math.max(0, layers.length - 1) * gapY;
+
+  const coords = Array(gd.n);
+  layers.forEach((layer, li) => {
+    const totalW = layer.length * nodeW + Math.max(0, layer.length - 1) * gapX;
+    const startX = (svgW - totalW) / 2;
+    const y = padY + li * (nodeH + gapY);
+    layer.forEach((u, ci) => {
+      coords[u] = { x: startX + ci * (nodeW + gapX), y, layer: li + 1 };
+    });
+  });
+
+  // Trạng thái tô màu
+  function nodeStatus(u) {
+    const c = courses[u];
+    if (passedIds.has(c.id)) return { key: "passed", fill: "#dcfce7", stroke: "#16a34a", text: "#14532d", label: "Đã học" };
+    const eligible = gd.preds[u].every(p => passedIds.has(courses[p].id));
+    if (eligible) return { key: "eligible", fill: "#dbeafe", stroke: "#2563eb", text: "#1e3a8a", label: "Đủ tiên quyết (chưa xét kỳ mở)" };
+    return { key: "locked", fill: "#f1f5f9", stroke: "#94a3b8", text: "#334155", label: "Chưa đủ điều kiện" };
+  }
+
+  let edgesSvg = "";
+  for (let u = 0; u < gd.n; u++) {
+    const p1 = coords[u];
+    for (const v of gd.hasseAdj[u]) {
+      const p2 = coords[v];
+      const x1 = p1.x + nodeW / 2;
+      const y1 = p1.y + nodeH;
+      const x2 = p2.x + nodeW / 2;
+      const y2 = p2.y;
+      const midY = (y1 + y2) / 2;
+      edgesSvg += `<path d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2 - 2}" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowHasse)" />`;
+    }
+  }
+
+  if (showCoreq) {
+    for (let v = 0; v < gd.n; v++) {
+      for (const a of gd.coreqPreds[v]) {
+        const p1 = coords[a];
+        const p2 = coords[v];
+        const x1 = p1.x + nodeW / 2;
+        const y1 = p1.y + nodeH / 2;
+        const x2 = p2.x + nodeW / 2;
+        const y2 = p2.y + nodeH / 2;
+        const cx = (x1 + x2) / 2 + (Math.abs(y1 - y2) < 10 ? 0 : 28);
+        const cy = (y1 + y2) / 2 + (Math.abs(y1 - y2) < 10 ? -36 : 0);
+        edgesSvg += `<path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowCoreq)" />`;
+      }
+    }
+  }
+
+  let nodesSvg = "";
+  for (let u = 0; u < gd.n; u++) {
+    const c = courses[u];
+    const p = coords[u];
+    const st = nodeStatus(u);
+    const shortName = c.name.length > 18 ? c.name.slice(0, 17) + "…" : c.name;
+    const tip = `${c.id} - ${c.name} (${c.credits} TC, ${parityLabel(c.parity)}) · ${st.label}`;
+    nodesSvg += `
+      <g class="hasse-node" data-idx="${u}" style="cursor:pointer;">
+        <title>${escapeHTML(tip)}</title>
+        <rect x="${p.x}" y="${p.y}" width="${nodeW}" height="${nodeH}" rx="9" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1.8" />
+        <text x="${p.x + nodeW / 2}" y="${p.y + 20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${st.text}">${escapeHTML(c.id)} · ${c.credits}TC</text>
+        <text x="${p.x + nodeW / 2}" y="${p.y + 39}" text-anchor="middle" font-size="11" fill="${st.text}">${escapeHTML(shortName)}</text>
+      </g>`;
+  }
+
+  // Nhãn tầng bên trái
+  let layerLabels = "";
+  layers.forEach((_, li) => {
+    const y = padY + li * (nodeH + gapY) + nodeH / 2 + 4;
+    layerLabels += `<text x="8" y="${y}" font-size="10.5" fill="#94a3b8" font-weight="600">T${li + 1}</text>`;
+  });
+
+  wrap.innerHTML = `
+    <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowHasse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+        </marker>
+        <marker id="arrowCoreq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+        </marker>
+      </defs>
+      ${layerLabels}
+      ${edgesSvg}
+      ${nodesSvg}
+    </svg>`;
+
+  wrap.querySelectorAll(".hasse-node").forEach(el => {
+    el.addEventListener("click", () => {
+      const idx = Number(el.dataset.idx);
+      const c = courses[idx];
+      const st = nodeStatus(idx);
+      const prereqStr = c.prereqs.length ? c.prereqs.join(", ") : "Không";
+      const coreqStr = c.coreqs.length ? c.coreqs.join(", ") : "Không";
+      const depStr = gd.hasseAdj[idx].length ? gd.hasseAdj[idx].map(v => courses[v].id).join(", ") : "Không";
+      detail.innerHTML = `
+        <strong>${escapeHTML(c.id)} — ${escapeHTML(c.name)}</strong>
+        <span class="badge ${st.key === "passed" ? "badge-ok" : (st.key === "eligible" ? "badge-info" : "badge-gray")}">${st.label}</span>
+        · Tầng Hasse: <strong>${gd.dp[idx]}</strong> · ${c.credits} tín chỉ · ${parityLabel(c.parity)}
+        ${c.group ? ` · Nhóm tự chọn: <strong>${escapeHTML(c.group)}</strong>` : ""}<br />
+        Tiên quyết: <code>${escapeHTML(prereqStr)}</code> · Ràng buộc Q (≤): <code>${escapeHTML(coreqStr)}</code> ·
+        Mở tiếp trực tiếp (Hasse): <code>${escapeHTML(depStr)}</code> ·
+        Kỹ năng: <code>${c.skills.length ? escapeHTML(c.skills.join(", ")) : "Chưa khai báo"}</code>`;
+    });
+  });
+}
+
+function renderBipartiteSVG(res) {
+  const wrap = document.getElementById("bipartiteSvgWrap");
+  if (!res || res.empty) {
+    wrap.innerHTML = `<p class="muted" style="margin:6px;">Chọn ít nhất một kỹ năng mục tiêu ở trên để hiển thị đồ thị hai phía.</p>`;
+    return;
+  }
+  if (!res.candidates.length) {
+    wrap.innerHTML = `<p class="muted" style="margin:6px;">${res.allAlreadyCovered ? "Mọi kỹ năng mục tiêu đã được phủ bởi các môn đã học / bắt buộc." : "Không có môn tự chọn nào chứa kỹ năng trong K'."}</p>`;
+    return;
+  }
+
+  const chosenIds = new Set((res.exact ? res.exact.selected : res.greedy.selected).map(x => x.course.id));
+  const left = res.candidates;
+  const right = res.neededSkills;
+
+  const rowH = 44;
+  const svgW = 760;
+  const svgH = Math.max(200, Math.max(left.length, right.length) * rowH + 60);
+  const leftX = 36;
+  const boxW = 240;
+  const rightX = 500;
+  const skillW = 220;
+
+  const lPos = left.map((_, i) => ({
+    y: 42 + i * ((svgH - 72) / Math.max(1, left.length - 1 || 1))
+  }));
+  const rPos = right.map((_, i) => ({
+    y: 42 + i * ((svgH - 72) / Math.max(1, right.length - 1 || 1))
+  }));
+
+  if (left.length === 1) lPos[0].y = svgH / 2;
+  if (right.length === 1) rPos[0].y = svgH / 2;
+
+  const coveredByChosen = new Set();
+  left.forEach(item => {
+    if (chosenIds.has(item.course.id)) {
+      item.course.skills.forEach(s => { if (right.includes(s)) coveredByChosen.add(s); });
+    }
+  });
+
+  let edges = "";
+  left.forEach((item, li) => {
+    const isSel = chosenIds.has(item.course.id);
+    right.forEach((sk, ri) => {
+      if (!item.course.skills.includes(sk)) return;
+      edges += `<line x1="${leftX + boxW}" y1="${lPos[li].y}" x2="${rightX}" y2="${rPos[ri].y}" stroke="${isSel ? "#1d4ed8" : "#cbd5e1"}" stroke-width="${isSel ? 2.4 : 1.2}" ${isSel ? "" : 'stroke-dasharray="4 3"'} />`;
+    });
+  });
+
+  let nodes = "";
+  left.forEach((item, li) => {
+    const isSel = chosenIds.has(item.course.id);
+    const title = `${item.course.id} (${item.course.credits}TC) - ${item.course.name}`;
+    const short = title.length > 31 ? title.slice(0, 30) + "…" : title;
+    nodes += `
+      <rect x="${leftX}" y="${lPos[li].y - 16}" width="${boxW}" height="32" rx="7" fill="${isSel ? "#dbeafe" : "#f8fafc"}" stroke="${isSel ? "#1d4ed8" : "#94a3b8"}" stroke-width="${isSel ? 2 : 1.2}" />
+      <text x="${leftX + 10}" y="${lPos[li].y + 4}" font-size="11.5" font-weight="${isSel ? 700 : 500}" fill="${isSel ? "#1e3a8a" : "#334155"}">${escapeHTML(short)}</text>`;
+  });
+
+  right.forEach((sk, ri) => {
+    const ok = coveredByChosen.has(sk);
+    nodes += `
+      <rect x="${rightX}" y="${rPos[ri].y - 15}" width="${skillW}" height="30" rx="15" fill="${ok ? "#dcfce7" : "#fee2e2"}" stroke="${ok ? "#16a34a" : "#dc2626"}" stroke-width="1.6" />
+      <text x="${rightX + skillW / 2}" y="${rPos[ri].y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${ok ? "#14532d" : "#991b1b"}">${escapeHTML(sk)}${ok ? "" : " (thiếu)"}</text>`;
+  });
+
+  wrap.innerHTML = `
+    <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">
+      <text x="${leftX}" y="18" font-size="11.5" font-weight="700" fill="#475569">Học phần tự chọn ứng viên</text>
+      <text x="${rightX}" y="18" font-size="11.5" font-weight="700" fill="#475569">Kỹ năng mục tiêu chưa phủ</text>
+      ${edges}
+      ${nodes}
+    </svg>`;
+}
+
+// ============================================================
+// PHẦN 7: HIỂN THỊ GIAO DIỆN & ĐIỀU PHỐI
+// ============================================================
+
+function showGlobalStatus(msg, type) {
+  const el = document.getElementById("globalStatus");
+  el.className = "status " + type;
+  el.innerHTML = msg;
+}
+
+function getOptions() {
+  const k = Math.max(1, Math.floor(Number(document.getElementById("maxCoursesInput").value) || 5));
+  const creditLimit = Math.max(0, Math.floor(Number(document.getElementById("maxCreditsInput").value) || 0));
+  const useParity = document.getElementById("useParityInput").checked;
+  const useCoreq = document.getElementById("useCoreqInput").checked;
+  return { k, creditLimit, useParity, useCoreq };
+}
+
+function renderPassedChips() {
+  const box = document.getElementById("passedChips");
+  box.innerHTML = "";
+  for (const c of state.courses) {
+    const label = document.createElement("label");
+    label.className = "chip" + (state.passedSet.has(c.id) ? " checked" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = state.passedSet.has(c.id);
+    cb.style.display = "none";
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.passedSet.add(c.id);
+      else state.passedSet.delete(c.id);
+      renderPassedChips();
+      refreshAfterTranscriptChange();
+    });
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(`${c.id} (${c.credits}TC)`));
+    box.appendChild(label);
+  }
+  const pinHint = document.getElementById("pinnedHint");
+  pinHint.textContent = state.pinnedElectives.size
+    ? `Đang ghim từ F4: ${[...state.pinnedElectives].join(", ")}`
+    : "Chưa ghim môn tự chọn từ F4.";
+}
+
+function renderSkillChips() {
+  const allSkills = [...new Set(state.courses.flatMap(c => c.skills))].sort();
+  const box = document.getElementById("skillChips");
+  box.innerHTML = "";
+  if (!allSkills.length) {
+    box.innerHTML = `<span class="muted">Dữ liệu hiện tại chưa khai báo kỹ năng (cột 8). Hãy thử "Mẫu CNTT đầy đủ (18 môn)".</span>`;
+    return;
+  }
+  for (const sk of allSkills) {
+    const label = document.createElement("label");
+    label.className = "chip" + (state.targetSkills.has(sk) ? " skill-checked" : "");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = state.targetSkills.has(sk);
+    cb.style.display = "none";
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.targetSkills.add(sk);
+      else state.targetSkills.delete(sk);
+      renderSkillChips();
+      runSetCoverUI();
+    });
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(sk));
+    box.appendChild(label);
+  }
+}
+
+function renderScheduleSection() {
+  const gd = state.graphData;
+  if (!gd || !gd.isDAG) return;
+
+  const opts = getOptions();
+  let groupReqs;
+  try {
+    groupReqs = parseGroupReqs(document.getElementById("groupReqsInput").value, state.courses).reqs;
+  } catch (err) {
+    document.getElementById("scheduleStatusBox").innerHTML = `<div class="status error">${escapeHTML(err.message)}</div>`;
+    document.getElementById("scheduleGrid").innerHTML = "";
+    document.getElementById("algoCompareBody").innerHTML = "";
+    return;
+  }
+
+  const { sub, bundle } = solveWithElectives(state.courses, gd, state.passedSet, groupReqs, state.pinnedElectives, opts);
+  state.activeInfo = sub;
+
+  state.scheduleBundle = bundle;
+
+  // Cập nhật KPI
+  document.getElementById("kpiMinSem").textContent = bundle.best ? `${bundle.best.semesters.length} kỳ` : "Lỗi";
+  document.getElementById("kpiMinSemSub").textContent = `Còn ${sub.m} môn · ${sub.totalCredits} TC · LB=${bundle.lb}`;
+
+  const metaParts = [
+    `Tập môn còn phải học |C'| = <strong>${sub.m}</strong>`,
+    `Tổng tín chỉ = <strong>${sub.totalCredits}</strong>`,
+    `Cận dưới LB = max(Lmax=${sub.subMaxLen}, ⌈|C'|/k⌉=${bundle.lbCount}${opts.creditLimit > 0 ? `, ⌈TC/L⌉=${bundle.lbCredit}` : ""}) = <strong>${bundle.lb}</strong>`
+  ];
+  if (sub.groupSummary.length) {
+    metaParts.push("Nhóm tự chọn: " + sub.groupSummary.map(g => `${escapeHTML(g.gid)} (${g.taken}/${g.req}: ${escapeHTML(g.pickedIds.join(", ") || "đã đủ từ trước")})`).join(" · "));
+  }
+  document.getElementById("scheduleMetaText").innerHTML = metaParts.join(" · ");
+
+  // Bảng so sánh thuật toán
+  const tbody = document.getElementById("algoCompareBody");
+  const rows = [];
+  const fmtRatio = (h) => {
+    const base = bundle.refOpt || bundle.lb || 1;
+    if (!h) return "—";
+    const r = h / base;
+    return bundle.refOpt
+      ? `${r.toFixed(3)}× OPT${bundle.pureMode ? ` (Graham ≤ ${bundle.grahamBound.toFixed(3)}×)` : ""}`
+      : `${r.toFixed(3)}× LB`;
+  };
+
+  rows.push(`<tr>
+    <td><strong>Critical Path List Scheduling</strong> (T3, T4)</td>
+    <td>${bundle.cpRes.error ? '<span class="badge badge-err">Lỗi</span>' : bundle.cpRes.semesters.length}</td>
+    <td>${bundle.cpRes.error ? escapeHTML(bundle.cpRes.error) : fmtRatio(bundle.cpRes.semesters.length)}</td>
+    <td>${bundle.pureMode ? "Đảm bảo cận Graham khi bỏ tín chỉ/chẵn lẻ" : "Heuristic ưu tiên đường dài nhất (hỗ trợ đầy đủ ràng buộc)"}</td>
+  </tr>`);
+
+  rows.push(`<tr>
+    <td><strong>Coffman–Graham</strong> (T3)</td>
+    <td>${bundle.cgRes.error ? '<span class="badge badge-err">Lỗi</span>' : bundle.cgRes.semesters.length}</td>
+    <td>${bundle.cgRes.error ? escapeHTML(bundle.cgRes.error) : fmtRatio(bundle.cgRes.semesters.length)}</td>
+    <td>${bundle.pureMode && opts.k === 2 ? '<span class="badge badge-ok">Tối ưu chính xác (k=2)</span>' : "Heuristic nhãn từ điển"}</td>
+  </tr>`);
+
+  rows.push(`<tr>
+    <td><strong>Thuật toán Hu (1961)</strong> (T5)</td>
+    <td>${bundle.huRes.applicable && !bundle.huRes.error ? bundle.huRes.semesters.length : "—"}</td>
+    <td>${bundle.huRes.applicable && bundle.huRes.semesters ? fmtRatio(bundle.huRes.semesters.length) : "N/A"}</td>
+    <td>${bundle.huRes.applicable
+      ? `${escapeHTML(bundle.huRes.type)} ${bundle.huRes.optimalGuaranteed ? '<span class="badge badge-ok">Tối ưu</span>' : ""}`
+      : `<span class="badge badge-gray">${escapeHTML(bundle.huRes.type)}</span>`}</td>
+  </tr>`);
+
+  if (bundle.bnb) {
+    rows.push(`<tr>
+      <td><strong>Nhánh cận (Exact B&amp;B)</strong> (T3)</td>
+      <td>${bundle.bnb.semesters.length}</td>
+      <td>${bundle.bnb.optimal ? "1.000× OPT" : fmtRatio(bundle.bnb.semesters.length)}</td>
+      <td>${bundle.bnb.optimal
+        ? `<span class="badge badge-ok">Tối ưu chính xác</span> (${bundle.bnb.visited.toLocaleString()} nút)`
+        : `<span class="badge badge-warn">Hết giới hạn tìm kiếm</span> (${bundle.bnb.visited.toLocaleString()} nút)`}</td>
+    </tr>`);
+  } else {
+    const reason = "Chỉ chạy cho 0 < |C'| ≤ 24 và khi tìm được lịch hợp lệ.";
+    rows.push(`<tr>
+      <td><strong>Nhánh cận (Exact B&amp;B)</strong> (T3)</td>
+      <td>—</td><td>—</td>
+      <td><span class="muted">${reason}</span></td>
+    </tr>`);
+  }
+  tbody.innerHTML = rows.join("");
+
+  // Lưới học kỳ
+  const statusBox = document.getElementById("scheduleStatusBox");
+  const grid = document.getElementById("scheduleGrid");
+  if (bundle.error) {
+    statusBox.innerHTML = `<div class="status error">${escapeHTML(bundle.error)}</div>`;
+    grid.innerHTML = "";
+    renderImpactTable([]);
+    return;
+  }
+  if (sub.m === 0) {
+    statusBox.innerHTML = `<div class="status success">Bạn đã hoàn thành toàn bộ học phần yêu cầu!</div>`;
+    grid.innerHTML = "";
+    renderImpactTable([]);
+    return;
+  }
+
+  const isExact = bundle.best.key === "bnb" && bundle.bnb && bundle.bnb.optimal;
+  const tagText = isExact
+    ? `<span class="badge badge-ok">Tối ưu chính xác</span>`
+    : (bundle.best.semesters.length === bundle.lb
+      ? `<span class="badge badge-ok">Đạt cận dưới LB = tối ưu!</span>`
+      : `<span class="badge badge-info">Heuristic tốt nhất</span>`);
+  statusBox.innerHTML = `<div class="status info">Thuật toán được chọn: <strong>${escapeHTML(bundle.best.name)}</strong> ${tagText} · Hoàn thành trong <strong>${bundle.best.semesters.length} học kỳ</strong>.</div>`;
+
+  grid.innerHTML = bundle.best.semesters.map((semArr, i) => {
+    const semNo = i + 1;
+    const creds = semArr.reduce((s, u) => s + sub.subCourses[u].credits, 0);
+    const itemsHtml = semArr.length
+      ? semArr.map(u => {
+        const c = sub.subCourses[u];
+        const badges = [];
+        if (c.parity !== "all") badges.push(`<span class="badge badge-gray">${parityLabel(c.parity)}</span>`);
+        if (c.group) badges.push(`<span class="badge badge-warn">${escapeHTML(c.group)}</span>`);
+        if (state.pinnedElectives.has(c.id)) badges.push(`<span class="badge badge-info">Ghim F4</span>`);
+        return `<div class="course-item">
+          <div><strong>${escapeHTML(c.id)}</strong> — ${escapeHTML(c.name)} ${badges.join(" ")}</div>
+          <div class="course-meta">${c.credits} TC${c.coreqs.length ? ` · Q (≤): ${escapeHTML(c.coreqs.join(", "))}` : ""}${c.prereqs.length ? ` · Tiên quyết: ${escapeHTML(c.prereqs.join(", "))}` : ""}</div>
+        </div>`;
+      }).join("")
+      : `<div class="muted"><em>(Kỳ nghỉ/chờ mở học phần theo chẵn lẻ)</em></div>`;
+
+    return `<div class="semester-card">
+      <h4>
+        <span>Học kỳ ${semNo} (${semNo % 2 === 1 ? "Lẻ" : "Chẵn"})</span>
+        <span class="small">${semArr.length}/${opts.k} môn · ${creds}${opts.creditLimit > 0 ? "/" + opts.creditLimit : ""} TC</span>
+      </h4>
+      ${itemsHtml}
+    </div>`;
+  }).join("");
+
+  // Chạy phân tích trượt môn (F5)
+  const impactData = computeFailureImpact(sub, opts, bundle);
+  renderImpactTable(impactData);
+
+  // Chuẩn bị báo cáo in PDF (F6)
+  buildPrintReport(sub, bundle, impactData, opts);
+}
+
+function renderImpactTable(items) {
+  const tbody = document.getElementById("impactTableBody");
+  const summary = document.getElementById("impactSummary");
+  if (!items.length) {
+    summary.innerHTML = `<p class="muted">Không có học phần nào trong lộ trình để mô phỏng trượt môn.</p>`;
+    tbody.innerHTML = "";
+    return;
+  }
+
+  const maxDelay = Math.max(...items.map(x => x.delta || 0));
+  const bottlenecks = items.filter(x => (x.delta || 0) > 0);
+  summary.innerHTML = `<div class="status ${bottlenecks.length ? "warn" : "success"}" style="margin-top:0;margin-bottom:10px;">
+    Có <strong>${bottlenecks.length}/${items.length}</strong> học phần làm chậm tốt nghiệp nếu trượt (trễ tối đa: <strong>+${maxDelay} kỳ</strong>).
+  </div>`;
+
+  tbody.innerHTML = items.map(it => {
+    const d = it.delta;
+    const badge = d === null
+      ? `<span class="badge badge-err">Lỗi lịch</span>`
+      : (d >= 2 ? `<span class="badge badge-err">Nút thắt nghiêm trọng</span>`
+        : (d === 1 ? `<span class="badge badge-warn">Nút thắt (+1 kỳ)</span>`
+          : `<span class="badge badge-ok">An toàn (có thể bù)</span>`));
+
+    const bar = d && d > 0
+      ? `<div class="delay-bar-wrap"><div class="delay-bar" style="width:${Math.min(120, d * 28)}px;"></div><strong>+${d} kỳ</strong></div>`
+      : (d === 0 ? "0 kỳ" : "—");
+
+    return `<tr>
+      <td><strong>${escapeHTML(it.course.id)}</strong> — ${escapeHTML(it.course.name)}</td>
+      <td>Kỳ ${it.s0}</td>
+      <td>Kỳ ${it.retrySem}${it.retrySem - it.s0 >= 2 ? ' <span class="badge badge-gray">mở 1 lần/năm</span>' : ""}</td>
+      <td>${it.newH === null ? "—" : `${it.newH} kỳ`}</td>
+      <td>${bar}</td>
+      <td>+${it.lbDelay} kỳ</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join("");
+}
+
+function runSetCoverUI() {
+  const resBox = document.getElementById("setCoverResult");
+  const pinBtn = document.getElementById("pinSuggestedBtn");
+  const excludeCovered = document.getElementById("excludeCoveredSkills").checked;
+  const includeAll = document.getElementById("includeAllUnpassedForCover").checked;
+
+  const res = solveSetCover(state.courses, state.passedSet, new Map(), state.targetSkills, excludeCovered, includeAll);
+  state.lastSetCover = res;
+  renderBipartiteSVG(res);
+
+  if (res.empty) {
+    pinBtn.disabled = true;
+    resBox.innerHTML = `<div class="status info" style="margin:0;">Hãy chọn ít nhất một kỹ năng mục tiêu.</div>`;
+    return;
+  }
+  if (res.allAlreadyCovered) {
+    pinBtn.disabled = true;
+    resBox.innerHTML = `<div class="status success" style="margin:0;">Tất cả kỹ năng mục tiêu (<strong>${escapeHTML(res.targetSkills.join(", "))}</strong>) đã được phủ bởi học phần đã học hoặc bắt buộc!</div>`;
+    return;
+  }
+
+  const gList = res.greedy.selected.map(x => `${x.course.id} (${x.course.credits}TC)`).join(", ") || "Không có";
+  const uncovWarn = res.greedy.uncovered.length
+    ? `<div class="status warn" style="margin-top:8px;">Không tìm thấy học phần tự chọn nào phủ các kỹ năng: <strong>${escapeHTML(res.greedy.uncovered.join(", "))}</strong>.</div>`
+    : "";
+
+  let exactRow = `<tr><td><strong>Tối ưu chính xác (B&amp;B)</strong></td><td>—</td><td>—</td><td>Không phủ được hết hoặc vượt 22 ứng viên</td></tr>`;
+  let ratioText = "";
+  if (res.exact) {
+    const eList = res.exact.selected.map(x => `${x.course.id} (${x.course.credits}TC)`).join(", ");
+    const ratio = res.exact.cost > 0 ? (res.greedy.cost / res.exact.cost) : 1;
+    ratioText = `Tỷ số Greedy / OPT = <strong>${ratio.toFixed(3)}</strong> (cận lý thuyết Chvátal H(${res.d}) = <strong>${res.hd.toFixed(3)}</strong>)`;
+    exactRow = `<tr>
+      <td><strong>Tối ưu chính xác (B&amp;B)</strong></td>
+      <td>${escapeHTML(eList)}</td>
+      <td><strong>${res.exact.cost} TC</strong></td>
+      <td>${res.exact.optimal ? '<span class="badge badge-ok">Tối ưu toàn cục</span>' : '<span class="badge badge-warn">Dừng sớm</span>'}</td>
+    </tr>`;
+  }
+
+  const alreadyText = res.alreadySkills.length
+    ? `<p class="muted small">Kỹ năng đã được phủ sẵn từ môn đã qua/bắt buộc: <code>${escapeHTML(res.alreadySkills.join(", "))}</code></p>`
+    : "";
+
+  resBox.innerHTML = `
+    ${alreadyText}
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Thuật toán</th><th>Tập môn đề xuất</th><th>Tổng tín chỉ</th><th>Ghi chú</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tham lam Chvátal (1979)</strong></td>
+            <td>${escapeHTML(gList)}</td>
+            <td><strong>${res.greedy.cost} TC</strong></td>
+            <td>Cận lý thuyết H(d=${res.d}) = ${res.hd.toFixed(3)}</td>
+          </tr>
+          ${exactRow}
+        </tbody>
+      </table>
+    </div>
+    ${ratioText ? `<p class="small" style="margin-top:8px;">${ratioText}</p>` : ""}
+    ${uncovWarn}`;
+
+  const bestPick = res.exact ? res.exact.selected : res.greedy.selected;
+  pinBtn.disabled = bestPick.length === 0;
+}
+
+function buildPrintReport(sub, bundle, impactData, opts) {
+  const el = document.getElementById("printReport");
+  const studentName = document.getElementById("studentNameInput").value.trim() || "Sinh viên";
+  const nowStr = new Date().toLocaleDateString("vi-VN");
+  const bottlenecks = impactData.filter(x => (x.delta || 0) > 0);
+
+  const semRows = bundle.best && bundle.best.semesters
+    ? bundle.best.semesters.map((arr, i) => {
+      const creds = arr.reduce((s, u) => s + sub.subCourses[u].credits, 0);
+      const list = arr.map(u => `${escapeHTML(sub.subCourses[u].id)} - ${escapeHTML(sub.subCourses[u].name)} (${sub.subCourses[u].credits}TC)`).join("<br>");
+      return `<tr><td><strong>Học kỳ ${i + 1}</strong></td><td>${list || "<em>Nghỉ/chờ mở môn</em>"}</td><td>${arr.length} môn</td><td>${creds} TC</td></tr>`;
+    }).join("")
+    : "";
+
+  el.innerHTML = `
+    <div class="card">
+      <h1 style="margin:0;color:#1754b5;font-size:20px;">LỘ TRÌNH HỌC TẬP CÁ NHÂN</h1>
+      <p style="margin:4px 0 12px;font-size:13px;color:#475569;">
+        Sinh viên: <strong>${escapeHTML(studentName)}</strong> · Ngày xuất: ${escapeHTML(nowStr)} ·
+        Giới hạn: ${opts.k} môn/kỳ${opts.creditLimit > 0 ? `, ${opts.creditLimit} TC/kỳ` : ""} ·
+        Kỳ chẵn/lẻ: ${opts.useParity ? "Có" : "Không"} · Q (a ≤ b): ${opts.useCoreq ? "Có" : "Không"}
+      </p>
+      <p style="font-size:13px;">
+        Tổng môn còn phải học: <strong>${sub.m}</strong> (${sub.totalCredits} TC) ·
+        Số học kỳ đề xuất: <strong>${bundle.best ? bundle.best.semesters.length : "—"}</strong>
+        (${bundle.best ? escapeHTML(bundle.best.name) : ""}) · Cận dưới LB = ${bundle.lb}
+      </p>
+      <table>
+        <thead><tr><th>Học kỳ</th><th>Danh sách học phần</th><th>Số môn</th><th>Tín chỉ</th></tr></thead>
+        <tbody>${semRows}</tbody>
+      </table>
+      ${bottlenecks.length ? `
+        <h3>Cảnh báo môn nút thắt (nếu trượt sẽ chậm tốt nghiệp)</h3>
+        <p style="font-size:12.5px;">${bottlenecks.map(b => `<strong>${escapeHTML(b.course.id)}</strong> (kỳ ${b.s0}, trễ +${b.delta} kỳ)`).join(" · ")}</p>
+      ` : ""}
+    </div>`;
+}
+
+function refreshAfterTranscriptChange() {
+  if (!state.graphData || !state.graphData.isDAG) return;
+  renderHasseSVG(state.courses, state.graphData, state.passedSet, document.getElementById("toggleCoreqEdges").checked);
+  renderScheduleSection();
+  runSetCoverUI();
+}
+
+function runAll() {
+  try {
+    const raw = document.getElementById("courseInput").value;
+    const courses = parseCourses(raw);
+    const gd = buildGraphData(courses);
+    state.courses = courses;
+    state.graphData = gd;
+
+    // Giữ lại các môn passed/pinned còn tồn tại
+    const validIds = new Set(courses.map(c => c.id));
+    state.passedSet = new Set([...state.passedSet].filter(id => validIds.has(id)));
+    state.pinnedElectives = new Set([...state.pinnedElectives].filter(id => validIds.has(id)));
+
+    // Cập nhật KPI
+    document.getElementById("kpiTotal").textContent = courses.length;
+    document.getElementById("kpiEdges").textContent = gd.isDAG
+      ? `R=${gd.rawEdges} · Hasse=${gd.bitsetDagStats.hasseEdges} · R+=${gd.bitsetDagStats.closureEdges}`
+      : `R=${gd.rawEdges} cạnh`;
+
+    // Bảng thống kê Warshall / Bitset (T1)
+    const statRows = [];
+    if (gd.warshallClassic) {
+      statRows.push(`<tr><td>Warshall O(n³)</td><td>${gd.warshallClassic.edges}</td><td>${gd.warshallClassic.hasCycle ? '<span class="badge badge-err">Có</span>' : '<span class="badge badge-ok">Không</span>'}</td><td>${gd.warshallClassic.ms.toFixed(3)} ms</td></tr>`);
+    } else {
+      statRows.push(`<tr><td>Warshall O(n³)</td><td colspan="3" class="muted">Bỏ qua cho n &gt; 200 để bảo vệ trình duyệt</td></tr>`);
+    }
+    if (gd.warshallBit) {
+      statRows.push(`<tr><td>Warshall Bitset (BigInt)</td><td>${gd.warshallBit.edges}</td><td>${gd.warshallBit.hasCycle ? '<span class="badge badge-err">Có</span>' : '<span class="badge badge-ok">Không</span>'}</td><td>${gd.warshallBit.ms.toFixed(3)} ms</td></tr>`);
+    }
+    if (gd.bitsetDagStats) {
+      statRows.push(`<tr><td>Bitset Topo ngược (R+ &amp; Hasse)</td><td>${gd.bitsetDagStats.closureEdges} / ${gd.bitsetDagStats.hasseEdges}</td><td><span class="badge badge-ok">Không (DAG)</span></td><td>${gd.bitsetDagStats.ms.toFixed(3)} ms</td></tr>`);
+    }
+    document.getElementById("closureStatsBody").innerHTML = statRows.join("");
+
+    if (!gd.isDAG) {
+      state.activeInfo = null;
+      state.scheduleBundle = null;
+      state.lastSetCover = null;
+      document.getElementById("printReport").innerHTML = "";
+      const cycStr = gd.cycle.map(i => escapeHTML(courses[i].id)).join(" → ");
+      showGlobalStatus(`Dữ liệu KHÔNG hợp lệ: phát hiện chu trình tiên quyết <strong>${cycStr}</strong>.`, "error");
+      document.getElementById("kpiDag").textContent = "Có vòng!";
+      document.getElementById("kpiDag").style.color = "#b42318";
+      document.getElementById("kpiMaxLen").textContent = "—";
+      document.getElementById("kpiMinSem").textContent = "—";
+      document.getElementById("validResult").innerHTML = `<div class="status error" style="margin:0;">Chu trình cụ thể: <strong>${cycStr}</strong></div>`;
+      document.getElementById("topoKahnBox").textContent = "Không tồn tại thứ tự topo.";
+      document.getElementById("topoDfsBox").textContent = "Không tồn tại thứ tự topo.";
+      document.getElementById("criticalPathBox").textContent = "—";
+      renderHasseSVG(courses, gd, state.passedSet, false);
+      document.getElementById("scheduleStatusBox").innerHTML = `<div class="status error">Hãy gỡ chu trình trước khi lập lịch.</div>`;
+      document.getElementById("scheduleGrid").innerHTML = "";
+      document.getElementById("algoCompareBody").innerHTML = "";
+      document.getElementById("impactTableBody").innerHTML = "";
+      document.getElementById("impactSummary").textContent = "";
+      document.getElementById("setCoverResult").textContent = "";
+      document.getElementById("bipartiteSvgWrap").innerHTML = "";
+      document.getElementById("pinSuggestedBtn").disabled = true;
+      return;
+    }
+
+    document.getElementById("kpiDag").textContent = "Hợp lệ";
+    document.getElementById("kpiDag").style.color = "#146c38";
+    document.getElementById("kpiMaxLen").textContent = `${gd.maxLen} kỳ`;
+
+    const conflictWarn = gd.coreqConflicts.length
+      ? ` · Cảnh báo mâu thuẫn song hành Q với R+: ${escapeHTML(gd.coreqConflicts.join("; "))}`
+      : "";
+    showGlobalStatus(
+      `Dữ liệu hợp lệ! Đã kiểm chứng nhất quán giữa Kahn, DFS 3 màu và Bitset Warshall.${conflictWarn}`,
+      gd.coreqConflicts.length ? "warn" : "success"
+    );
+
+    document.getElementById("validResult").innerHTML = `
+      <p style="margin:0;">Tổng số học phần: <strong>${courses.length}</strong> · Quan hệ tiên quyết |R|: <strong>${gd.rawEdges}</strong> · Đã rút gọn bắc cầu còn <strong>${gd.bitsetDagStats.hasseEdges}</strong> cạnh Hasse.</p>
+      ${gd.coreqConflicts.length ? `<div class="status warn" style="margin-top:8px;">Mâu thuẫn R+ và Q: ${escapeHTML(gd.coreqConflicts.join("; "))}</div>` : ""}`;
+
+    document.getElementById("topoKahnBox").textContent = gd.kahnOrder.map(i => courses[i].id).join(" → ");
+    document.getElementById("topoDfsBox").textContent = gd.dfsOrder.map(i => courses[i].id).join(" → ");
+    document.getElementById("criticalPathBox").textContent =
+      `Độ dài = ${gd.maxLen}: ` + gd.criticalPath.map(i => courses[i].id).join(" → ");
+
+    renderPassedChips();
+    renderSkillChips();
+    renderHasseSVG(courses, gd, state.passedSet, document.getElementById("toggleCoreqEdges").checked);
+    renderScheduleSection();
+    runSetCoverUI();
+  } catch (err) {
+    state.courses = [];
+    state.graphData = null;
+    state.activeInfo = null;
+    state.scheduleBundle = null;
+    state.lastSetCover = null;
+    showGlobalStatus(escapeHTML(err.message), "error");
+    document.getElementById("kpiTotal").textContent = "—";
+    document.getElementById("kpiEdges").textContent = "—";
+    document.getElementById("kpiDag").textContent = "Lỗi nhập";
+    document.getElementById("kpiDag").style.color = "#b42318";
+    document.getElementById("kpiMaxLen").textContent = "—";
+    document.getElementById("kpiMinSem").textContent = "—";
+    document.getElementById("validResult").textContent = "Không thể phân tích dữ liệu hiện tại.";
+    document.getElementById("topoKahnBox").textContent = "—";
+    document.getElementById("topoDfsBox").textContent = "—";
+    document.getElementById("criticalPathBox").textContent = "—";
+    document.getElementById("closureStatsBody").innerHTML = "";
+    document.getElementById("hasseSvgWrap").innerHTML = "";
+    document.getElementById("scheduleStatusBox").textContent = "";
+    document.getElementById("scheduleGrid").innerHTML = "";
+    document.getElementById("algoCompareBody").innerHTML = "";
+    document.getElementById("impactTableBody").innerHTML = "";
+    document.getElementById("impactSummary").textContent = "";
+    document.getElementById("setCoverResult").textContent = "";
+    document.getElementById("bipartiteSvgWrap").innerHTML = "";
+    document.getElementById("printReport").innerHTML = "";
+  }
+}
+
+function loadPreset(preset) {
+  document.getElementById("courseInput").value = preset.text;
+  document.getElementById("groupReqsInput").value = preset.groups;
+  document.getElementById("maxCoursesInput").value = preset.maxK;
+  document.getElementById("maxCreditsInput").value = preset.maxL;
+  document.getElementById("useParityInput").checked = preset.parity;
+  document.getElementById("useCoreqInput").checked = preset.coreq;
+  state.passedSet.clear();
+  state.pinnedElectives.clear();
+  runAll();
+}
+
+function applyRoleUI() {
+  const isStaff = state.role === "staff";
+  document.getElementById("courseInput").disabled = !isStaff;
+  document.getElementById("csvFileInput").disabled = !isStaff;
+  document.getElementById("csvImportLabel").style.opacity = isStaff ? "1" : "0.5";
+  document.getElementById("csvImportLabel").style.pointerEvents = isStaff ? "auto" : "none";
+  document.getElementById("staffPresetBar").querySelectorAll("button").forEach(b => b.disabled = !isStaff);
+  document.getElementById("roleHint").textContent = isStaff
+    ? "Quyền Cán bộ đào tạo: được sửa & nhập chương trình đào tạo."
+    : "Quyền Sinh viên: chỉ đọc chương trình, được cập nhật bảng điểm/lộ trình/PDF.";
+}
+
+// ============================================================
+// GẮN SỰ KIỆN
+// ============================================================
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+document.getElementById("roleSelect").addEventListener("change", e => {
+  state.role = e.target.value;
+  applyRoleUI();
+});
+
+document.getElementById("runAllBtn").addEventListener("click", runAll);
+document.getElementById("runTab1Btn").addEventListener("click", runAll);
+document.getElementById("applyScheduleBtn").addEventListener("click", () => {
+  renderScheduleSection();
+});
+
+document.getElementById("presetFullBtn").addEventListener("click", () => loadPreset(PRESET_FULL));
+document.getElementById("presetOrigBtn").addEventListener("click", () => loadPreset(PRESET_ORIG));
+document.getElementById("presetTreeBtn").addEventListener("click", () => loadPreset(PRESET_TREE));
+document.getElementById("presetInTreeBtn").addEventListener("click", () => loadPreset(PRESET_IN_TREE));
+document.getElementById("presetCycleBtn").addEventListener("click", () => loadPreset(PRESET_CYCLE));
+
+document.getElementById("toggleCoreqEdges").addEventListener("change", e => {
+  if (state.graphData) renderHasseSVG(state.courses, state.graphData, state.passedSet, e.target.checked);
+});
+
+document.getElementById("clearPassedBtn").addEventListener("click", () => {
+  state.passedSet.clear();
+  renderPassedChips();
+  refreshAfterTranscriptChange();
+});
+
+document.getElementById("clearPinnedBtn").addEventListener("click", () => {
+  state.pinnedElectives.clear();
+  renderPassedChips();
+  renderScheduleSection();
+});
+
+document.getElementById("csvFileInput").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    document.getElementById("courseInput").value = parseCsvToLines(text);
+    state.passedSet.clear();
+    state.pinnedElectives.clear();
+    runAll();
+  } catch (err) {
+    showGlobalStatus("Lỗi đọc tệp CSV: " + escapeHTML(err.message), "error");
+  }
+  e.target.value = "";
+});
+
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  if (!state.courses.length) return;
+  const csv = coursesToCsv(state.courses);
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "chuong-trinh-dao-tao.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("printPdfBtn").addEventListener("click", () => {
+  window.print();
+});
+
+document.getElementById("careerAiBtn").addEventListener("click", () => {
+  state.targetSkills = new Set(["ML", "Python", "Data", "NLP"]);
+  renderSkillChips();
+  runSetCoverUI();
+});
+document.getElementById("careerWebBtn").addEventListener("click", () => {
+  state.targetSkills = new Set(["Web", "SQL", "Cloud"]);
+  renderSkillChips();
+  runSetCoverUI();
+});
+document.getElementById("careerSecBtn").addEventListener("click", () => {
+  state.targetSkills = new Set(["Security", "Cloud", "DevOps"]);
+  renderSkillChips();
+  runSetCoverUI();
+});
+
+document.getElementById("excludeCoveredSkills").addEventListener("change", runSetCoverUI);
+document.getElementById("includeAllUnpassedForCover").addEventListener("change", runSetCoverUI);
+document.getElementById("runSetCoverBtn").addEventListener("click", runSetCoverUI);
+
+document.getElementById("pinSuggestedBtn").addEventListener("click", () => {
+  if (!state.lastSetCover) return;
+  const list = state.lastSetCover.exact ? state.lastSetCover.exact.selected : state.lastSetCover.greedy.selected;
+  list.forEach(item => state.pinnedElectives.add(item.course.id));
+  renderPassedChips();
+  renderScheduleSection();
+  document.querySelector('[data-tab="tab-schedule"]').click();
+});
+
+// Khởi chạy với mẫu CNTT đầy đủ
+applyRoleUI();
+loadPreset(PRESET_FULL);
+</script>
+</body>
+</html>
